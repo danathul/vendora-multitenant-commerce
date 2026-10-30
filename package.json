@@ -1,0 +1,28 @@
+{
+  "name": "vendora",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently \"node --watch server.js\" \"vite --host 127.0.0.1\"",
+    "build": "vite build",
+    "start": "node server.js",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "seed": "node seed.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.0",
+    "bcryptjs": "2.4.3",
+    "concurrently": "9.1.2",
+    "connect-redis": "8.0.3",
+    "dotenv": "16.4.7",
+    "express": "^4.22.3",
+    "express-session": "^1.19.0",
+    "prisma": "6.19.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "redis": "4.7.0",
+    "vite": "^6.4.5"
+  }
+}

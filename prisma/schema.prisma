@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "mysql"
+  url = env("DATABASE_URL")
+}
+model User {
+  id Int @id @default(autoincrement())
+  name String
+  email String @unique
+  password String
+  role String @default("CUSTOMER")
+  stores Store[]
+  purchases Purchase[]
+}
+model Store {
+  id Int @id @default(autoincrement())
+  name String
+  status String @default("PENDING")
+  ownerId Int
+  owner User @relation(fields: [ownerId], references: [id])
+  products Product[]
+  orders StoreOrder[]
+}
+model Category {
+  id Int @id @default(autoincrement())
+  name String @unique
+  products Product[]
+}
+model Product {
+  id Int @id @default(autoincrement())
+  name String
+  description String @db.Text
+  price Decimal @db.Decimal(12,2)
+  stock Int
+  active Boolean @default(true)
+  storeId Int
+  categoryId Int
+  store Store @relation(fields: [storeId], references: [id])
+  category Category @relation(fields: [categoryId], references: [id])
+  items OrderItem[]
+  @@index([storeId, active])
+}
+model Purchase {
+  id Int @id @default(autoincrement())
+  customerId Int
+  requestKey String @unique
+  address String
+  createdAt DateTime @default(now())
+  customer User @relation(fields: [customerId], references: [id])
+  orders StoreOrder[]
+  @@index([customerId, createdAt])
+}
+model StoreOrder {
+  id Int @id @default(autoincrement())
+  purchaseId Int
+  storeId Int
+  status String @default("PENDING")
+  purchase Purchase @relation(fields: [purchaseId], references: [id])
+  store Store @relation(fields: [storeId], references: [id])
+  items OrderItem[]
+  @@index([storeId, status])
+  @@unique([purchaseId, storeId])
+}
+model OrderItem {
+  id Int @id @default(autoincrement())
+  orderId Int
+  productId Int
+  quantity Int
+  price Decimal @db.Decimal(12,2)
+  order StoreOrder @relation(fields: [orderId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+  @@unique([orderId, productId])
+}
+model ActivityEvent {
+  id BigInt @id @default(autoincrement())
+  eventKey String @unique @db.VarChar(80)
+  storeId Int
+  eventType String @db.VarChar(32)
+  createdAt DateTime
+  @@index([storeId, createdAt])
+}

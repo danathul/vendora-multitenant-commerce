@@ -1,0 +1,632 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap");
+:root {
+  color: #443e51;
+  background: #fffcf9;
+  font-family: "DM Sans", sans-serif;
+}
+html {
+  scroll-behavior: smooth;
+}
+button,
+input,
+select,
+a {
+  transition:
+    background 0.2s,
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #a18bbd;
+  outline-offset: 3px;
+}
+.announcement {
+  background: #e9def4;
+  text-align: center;
+  padding: 10px;
+  font-size: 11px;
+  letter-spacing: 1.1px;
+}
+.announcement span {
+  margin-left: 35px;
+  color: #71607e;
+}
+header {
+  height: 90px;
+  border-color: #f0e7e8;
+  background: #fffcf9;
+}
+.brand {
+  font-size: 33px;
+  letter-spacing: -2px;
+  color: #5c466e;
+}
+.brand span {
+  color: #c8a8d4;
+}
+nav button {
+  font-size: 13px;
+}
+.actions > button:first-child {
+  background: #eee5f5;
+  border: 0;
+}
+.selected {
+  background: #eee4f4 !important;
+}
+main {
+  max-width: 1480px;
+  padding-top: 22px;
+}
+.hero {
+  background: #f2e9f4;
+  border-radius: 24px;
+  min-height: 490px;
+  grid-template-columns: 1.05fr 1fr;
+}
+.hero > div:first-child {
+  padding: 52px 45px;
+}
+.hero small {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #80658e;
+}
+h1,
+h2 {
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 500;
+}
+.hero h1 {
+  font-size: 65px;
+  letter-spacing: -2.5px;
+  line-height: 1.08;
+  margin: 25px 0;
+}
+.hero h1 em {
+  font-weight: 500;
+  color: #9474a5;
+}
+.hero p {
+  font-size: 14px;
+  line-height: 1.9;
+  color: #817487;
+}
+.hero a {
+  background: #665075;
+  border-radius: 9px;
+  font-size: 13px;
+  padding: 15px 25px;
+}
+.hero a > span {
+  margin-left: 30px;
+}
+.hero-note {
+  display: flex;
+  gap: 18px;
+  margin-top: 30px;
+  font-size: 10px;
+  color: #89758f;
+}
+.hero-art {
+  background: #eee0d6;
+  display: block;
+  position: relative;
+}
+.hero-art > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: absolute;
+  inset: 0;
+}
+.floating-note {
+  position: absolute;
+  bottom: 28px;
+  left: 28px;
+  right: 28px;
+  background: #fffaf0e8;
+  backdrop-filter: blur(12px);
+  padding: 22px;
+  border-radius: 15px;
+  display: grid;
+  gap: 8px;
+  box-shadow: 0 8px 40px #5d4a3214;
+}
+.floating-note b {
+  font-family: "Playfair Display", serif;
+  font-size: 25px;
+  font-weight: 500;
+}
+.floating-note a {
+  background: none;
+  color: #665075;
+  padding: 0;
+  font-size: 12px;
+  margin-top: 3px;
+}
+.benefits {
+  display: flex;
+  justify-content: space-between;
+  padding: 24px 30px;
+  border-bottom: 1px solid #ede5e5;
+  font-size: 12px;
+  color: #89788b;
+}
+.section-title {
+  margin-top: 45px;
+}
+.section-title h2 {
+  font-size: 36px;
+  margin-top: 12px;
+}
+.section-title small {
+  color: #9a7d9d;
+  font-size: 10px;
+}
+.section-title > span {
+  color: #9b8b9c;
+}
+.filters {
+  background: #f7f3f6;
+  padding: 12px;
+  border-radius: 14px;
+  gap: 10px;
+  align-items: center;
+}
+.filters input,
+.filters select {
+  border: 0;
+  font-size: 12px;
+  background: white;
+}
+.filters button {
+  font-size: 12px;
+  border: 0;
+  background: #e9dff0;
+  border-radius: 8px;
+}
+.filters button:hover {
+  background: #d7c4e5;
+}
+.grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 30px 24px;
+}
+.product {
+  background: white;
+  border: 1px solid #f1eaee;
+  border-radius: 17px;
+  overflow: hidden;
+  transition:
+    transform 0.25s,
+    box-shadow 0.25s;
+}
+.product:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 18px 35px #8c6d9312;
+}
+.art {
+  height: 290px;
+  border-radius: 0;
+  margin: 0;
+  overflow: hidden;
+}
+.image-button {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+  background: #eee;
+}
+.image-button img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  transition: transform 0.65s;
+}
+.product:hover .image-button img {
+  transform: scale(1.055);
+}
+.art label {
+  font-size: 9px;
+  letter-spacing: 0.7px;
+  top: 16px;
+  left: 16px;
+  background: #fffcf4ed;
+  padding: 8px 11px;
+  pointer-events: none;
+}
+.heart {
+  position: absolute;
+  right: 14px;
+  top: 13px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: #fffaf5e8;
+  font-size: 23px;
+}
+.hearted {
+  color: #bb7296;
+  background: #fce6ed;
+}
+.quickview {
+  position: absolute;
+  bottom: 15px;
+  left: 15px;
+  right: 15px;
+  border: 0;
+  background: #fffaf2ed;
+  border-radius: 8px;
+  font-size: 12px;
+  opacity: 0;
+  transform: translateY(8px);
+}
+.product:hover .quickview,
+.product:focus-within .quickview {
+  opacity: 1;
+  transform: translateY(0);
+}
+.product-info {
+  padding: 21px;
+}
+.product-info > small {
+  font-size: 9px;
+  color: #a486a4;
+}
+.product h3 button {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  text-align: left;
+  font-size: 17px;
+  font-weight: 500;
+  background: none;
+}
+.product h3 {
+  margin: 9px 0 18px;
+}
+.product-bottom b {
+  font-size: 18px;
+  font-weight: 500;
+}
+.stock-note {
+  display: block;
+  font-size: 9px;
+  margin-top: 5px;
+  color: #93a28b;
+}
+.product-bottom button {
+  background: #eee5f5;
+  border: 0;
+  border-radius: 8px;
+  font-size: 11px;
+  padding: 11px 15px;
+}
+.product-bottom button:hover {
+  background: #d8c6e5;
+}
+.editorial {
+  background: #e8f0e8;
+  border-radius: 20px;
+  margin-top: 60px;
+  padding: 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.editorial h2 {
+  font-size: 36px;
+  line-height: 1.15;
+  margin: 14px 0;
+}
+.editorial p {
+  font-size: 13px;
+  line-height: 1.8;
+  color: #7b887b;
+}
+.editorial small {
+  color: #81977e;
+}
+.editorial button {
+  border-color: #c6d8c4;
+  border-radius: 9px;
+  background: #fffaf1;
+}
+.primary {
+  background: #715780;
+  border: 0;
+  border-radius: 9px;
+}
+.primary:hover {
+  background: #8a6a9a;
+}
+.panel {
+  background: #fff;
+  border: 1px solid #eee5ef;
+  border-radius: 22px;
+  padding: 35px;
+}
+.panel h1 {
+  font-size: 42px;
+}
+.panel input,
+.panel textarea {
+  background: #fcf9fc;
+  border-color: #e8dfeb;
+}
+.cart-image {
+  height: 70px;
+  width: 65px;
+  object-fit: cover;
+  border-radius: 9px;
+}
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #665075;
+  color: #fff;
+  padding: 16px 27px;
+  border-radius: 12px;
+  z-index: 60;
+  box-shadow: 0 10px 30px #443e5130;
+  font-size: 13px;
+}
+.notice {
+  background: #fff0dc;
+  color: #80654b;
+  font-size: 13px;
+}
+.stats article:nth-child(1) {
+  background: #ede4f4;
+}
+.stats article:nth-child(2) {
+  background: #e5efe7;
+}
+.stats article:nth-child(3) {
+  background: #f8e8de;
+}
+.order {
+  background: #fff;
+  border-color: #ede3ef;
+}
+.badge {
+  background: #eee3f5;
+  color: #80648b;
+}
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: #372c4559;
+  backdrop-filter: blur(7px);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.product-modal {
+  background: #fffaf7;
+  max-width: 850px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: 22px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 30px 100px #30213750;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.product-modal > img {
+  height: 100%;
+  min-height: 400px;
+  width: 100%;
+  object-fit: cover;
+}
+.product-modal > div {
+  padding: 45px 32px;
+}
+.product-modal h2 {
+  font-size: 35px;
+}
+.product-modal p {
+  font-size: 13px;
+  line-height: 1.8;
+  color: #8c7e90;
+}
+.product-modal .photo-note {
+  font-size: 10px;
+  margin-top: 20px;
+}
+.close-modal {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  background: #fff9;
+  border: 0;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  font-size: 25px;
+  z-index: 1;
+}
+footer {
+  background: #f2edf5;
+  border: 0;
+  color: #8c7894;
+}
+footer b {
+  color: #6b507b;
+}
+footer small {
+  font-size: 9px;
+}
+@media (max-width: 1000px) {
+  .hero h1 {
+    font-size: 52px;
+  }
+  .hero > div:first-child {
+    padding: 35px;
+  }
+  .hero-note {
+    flex-direction: column;
+    gap: 9px;
+  }
+  .filters {
+    flex-wrap: wrap;
+  }
+  .art {
+    height: 240px;
+  }
+}
+@media (max-width: 800px) {
+  .hero {
+    grid-template-columns: 1fr 1fr;
+    min-height: 400px;
+  }
+  .hero-art {
+    display: block;
+  }
+  .hero h1 {
+    font-size: 42px;
+  }
+  .hero p {
+    font-size: 12px;
+  }
+  .hero > div:first-child {
+    padding: 25px;
+  }
+  .floating-note {
+    left: 15px;
+    right: 15px;
+    bottom: 15px;
+    padding: 15px;
+  }
+  .floating-note b {
+    font-size: 20px;
+  }
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .benefits {
+    gap: 15px;
+    font-size: 10px;
+    padding: 20px 0;
+  }
+  .section-title h2 {
+    font-size: 29px;
+  }
+  .editorial {
+    padding: 25px;
+  }
+  .quickview {
+    opacity: 1;
+    transform: none;
+  }
+  .product-modal {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 540px) {
+  .announcement span {
+    display: none;
+  }
+  .hero {
+    grid-template-columns: 1fr;
+  }
+  .hero-art {
+    height: 260px;
+  }
+  .hero h1 {
+    font-size: 53px;
+  }
+  .hero-note {
+    flex-direction: row;
+    font-size: 9px;
+  }
+  .grid {
+    gap: 12px;
+  }
+  .art {
+    height: 190px;
+  }
+  .product-info {
+    padding: 13px;
+  }
+  .product h3 button {
+    font-size: 14px;
+  }
+  .product-bottom {
+    align-items: flex-start;
+    gap: 8px;
+    flex-direction: column;
+  }
+  .product-bottom b {
+    font-size: 16px;
+  }
+  .heart {
+    width: 29px;
+    height: 29px;
+    right: 8px;
+    top: 8px;
+  }
+  .art label {
+    font-size: 7px;
+    left: 8px;
+    top: 8px;
+    padding: 6px;
+  }
+  .quickview {
+    font-size: 9px;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    padding: 8px;
+  }
+  .benefits span:last-child {
+    display: none;
+  }
+  .editorial {
+    display: block;
+  }
+  .editorial button {
+    margin-top: 15px;
+  }
+  .product-modal {
+    grid-template-columns: 1fr;
+  }
+  .product-modal > img {
+    height: 230px;
+    min-height: 0;
+  }
+  .product-modal > div {
+    padding: 25px;
+  }
+  .panel {
+    padding: 20px;
+  }
+  .cartrow {
+    flex-wrap: wrap;
+  }
+  .filters input {
+    width: 100%;
+  }
+  .section-title > span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
