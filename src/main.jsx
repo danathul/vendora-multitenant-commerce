@@ -1,294 +1,453 @@
-import React, { useState as S, useEffect as E } from "react";
+import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
-import "./style.css";
-import "./pastel.css";
-const photo = (p) =>
-  "/images/" +
-  (p.name.toLowerCase().includes("mug")
-    ? "mug"
-    : p.name.toLowerCase().includes("tote")
-      ? "tote"
-      : p.name.toLowerCase().includes("lamp")
-        ? "lamp"
-        : p.name.toLowerCase().includes("cushion")
-          ? "cushion"
-          : p.name.toLowerCase().includes("notebook")
-            ? "notebook"
-            : "clock") +
-  ".jpg";
+import "./app.css";
+
+const CATEGORY_LOOK = {
+  Apparel: ["👕", "#fde7ef", "#f9c9d9"],
+  Footwear: ["👟", "#e7f0fe", "#c7dcfb"],
+  Electronics: ["🎧", "#e9e8fd", "#cfccfa"],
+  Home: ["🕯️", "#fdf1e3", "#f8dcbc"],
+  Beauty: ["💄", "#fce8f3", "#f6c8e2"],
+  Grocery: ["🫒", "#edf6e4", "#d3eabf"],
+  Sports: ["🏀", "#fff0e0", "#fdd6ad"],
+  Toys: ["🧸", "#fff6d9", "#fbe6a3"],
+  Books: ["📚", "#e6f4f1", "#c3e5de"],
+  Jewelry: ["💍", "#f3ecfb", "#dfd0f5"],
+  Baby: ["🍼", "#e8f6fb", "#c9e9f5"],
+  Garden: ["🌱", "#e9f6ea", "#c8e9cb"],
+};
+const look = (category) =>
+  CATEGORY_LOOK[category] || ["🛍️", "#f1eef6", "#e0d9ec"];
+
+function Tile({ category, size = "" }) {
+  const [icon, from, to] = look(category);
+  return (
+    <div
+      className={"tile " + size}
+      style={{ background: `linear-gradient(135deg, ${from}, ${to})` }}
+      aria-hidden="true"
+    >
+      <span>{icon}</span>
+    </div>
+  );
+}
+
+const money = (amount, currency) => {
+  try {
+    return new Intl.NumberFormat("en", {
+      style: "currency",
+      currency: currency || "USD",
+    }).format(Number(amount));
+  } catch {
+    return Number(amount).toFixed(2) + " " + (currency || "");
+  }
+};
+const totalsByCurrency = (lines) =>
+  Object.entries(
+    lines.reduce((sum, l) => {
+      sum[l.currency] = (sum[l.currency] || 0) + l.amount;
+      return sum;
+    }, {}),
+  )
+    .map(([currency, amount]) => money(amount, currency))
+    .join(" + ");
+const date = (value) =>
+  value
+    ? new Date(value).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
+    : "";
+const STATUS_TONE = {
+  PENDING: "amber",
+  PAID: "blue",
+  FULFILLED: "blue",
+  SHIPPED: "violet",
+  DELIVERED: "green",
+  CANCELLED: "grey",
+  REFUNDED: "grey",
+  APPROVED: "green",
+  SUSPENDED: "amber",
+  REJECTED: "red",
+};
+const Badge = ({ status }) => (
+  <span className={"badge " + (STATUS_TONE[status] || "grey")}>
+    {status.charAt(0) + status.slice(1).toLowerCase()}
+  </span>
+);
+const DEMO_ACCOUNTS = [
+  ["Customer", "customer@vendora.test"],
+  ["Merchant", "merchant@vendora.test"],
+  ["Admin", "admin@vendora.test"],
+];
+const PAGE_SIZE = 24;
+
 function App() {
-  const [detail, D] = S(null),
-    [sort, SS] = S("featured"),
-    [saved, SV] = S(() => {
+  const [page, setPage] = useState("Shop"),
+    [user, setUser] = useState(null),
+    [products, setProducts] = useState([]),
+    [more, setMore] = useState(false),
+    [productPage, setProductPage] = useState(1),
+    [categories, setCategories] = useState([]),
+    [cart, setCart] = useState([]),
+    [message, setMessage] = useState(null),
+    [toast, setToast] = useState(""),
+    [query, setQuery] = useState(""),
+    [category, setCategory] = useState(""),
+    [sort, setSort] = useState("featured"),
+    [orders, setOrders] = useState([]),
+    [merchant, setMerchant] = useState(null),
+    [shop, setShop] = useState(""),
+    [stores, setStores] = useState([]),
+    [detail, setDetail] = useState(null),
+    [busy, setBusy] = useState(false),
+    [saved, setSaved] = useState(() => {
       try {
         return JSON.parse(localStorage.getItem("vendora-saved") || "[]");
       } catch {
         return [];
       }
     }),
-    [onlySaved, OS] = S(false),
-    [toast, T] = S("");
-  E(() => {
-    localStorage.setItem("vendora-saved", JSON.stringify(saved));
+    [onlySaved, setOnlySaved] = useState(false);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("vendora-saved", JSON.stringify(saved));
+    } catch {}
   }, [saved]);
-  E(() => {
+  useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(() => T(""), 2500);
+    const timer = setTimeout(() => setToast(""), 2500);
     return () => clearTimeout(timer);
   }, [toast]);
-  E(() => {
-    const close = (e) => {
-      if (e.key === "Escape") D(null);
-    };
+  useEffect(() => {
+    const close = (e) => e.key === "Escape" && setDetail(null);
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, []);
-  const [page, P] = S("Shop"),
-    [user, U] = S(null),
-    [products, PS] = S([]),
-    [categories, CS] = S([]),
-    [cart, C] = S([]),
-    [message, M] = S(""),
-    [query, Q] = S(""),
-    [category, CT] = S(""),
-    [orders, O] = S([]),
-    [merchant, MT] = S(null),
-    [stores, ST] = S([]);
+
   const api = async (path, method = "GET", body) => {
     let r = await fetch("/api" + path, {
       method,
       headers: { "Content-Type": "application/json" },
       body: body ? JSON.stringify(body) : undefined,
     });
-    let data = await r.json();
-    if (!r.ok) throw Error(data.error);
+    let text = await r.text(),
+      data = null;
+    try {
+      data = text ? JSON.parse(text) : null;
+    } catch {
+      throw Error("The API is not responding. Is the server running?");
+    }
+    if (!r.ok) throw Error(data?.error || "Request failed (" + r.status + ")");
     return data;
   };
   const run = async (fn) => {
     try {
-      M("");
+      setMessage(null);
+      setBusy(true);
       await fn();
     } catch (e) {
-      M(e.message);
+      setMessage({ tone: "error", text: e.message });
+    } finally {
+      setBusy(false);
     }
   };
-  const load = () =>
-    run(async () =>
-      PS(
-        await api(
-          "/products?q=" + encodeURIComponent(query) + "&category=" + category,
-        ),
-      ),
-    );
-  E(() => {
+  const productUrl = (n, q = query, c = category) =>
+    "/products?limit=" +
+    PAGE_SIZE +
+    "&page=" +
+    n +
+    "&q=" +
+    encodeURIComponent(q) +
+    "&category=" +
+    encodeURIComponent(c);
+  const load = (q = query, c = category) =>
     run(async () => {
-      U(await api("/me"));
-      CS(await api("/categories"));
-      C(await api("/cart"));
-      PS(await api("/products"));
+      let rows = await api(productUrl(1, q, c));
+      setProducts(rows);
+      setProductPage(1);
+      setMore(rows.length === PAGE_SIZE && !q);
+    });
+  const loadMore = () =>
+    run(async () => {
+      let rows = await api(productUrl(productPage + 1));
+      setProducts([...products, ...rows]);
+      setProductPage(productPage + 1);
+      setMore(rows.length === PAGE_SIZE);
+    });
+  useEffect(() => {
+    run(async () => {
+      setUser(await api("/me"));
+      setCategories(await api("/categories"));
+      setCart(await api("/cart"));
+      let rows = await api(productUrl(1, "", ""));
+      setProducts(rows);
+      setMore(rows.length === PAGE_SIZE);
     });
   }, []);
   const navigate = async (p) => {
-    P(p);
+    setPage(p);
+    window.scrollTo({ top: 0 });
     await run(async () => {
-      if (p === "Orders") O(await api("/orders"));
-      if (p === "Dashboard") MT(await api("/merchant"));
-      if (p === "Admin") ST(await api("/admin/stores"));
+      if (p === "Orders") setOrders(await api("/orders"));
+      if (p === "Dashboard")
+        setMerchant(await api("/merchant" + (shop ? "?store=" + shop : "")));
+      if (p === "Admin") setStores(await api("/admin/stores"));
     });
   };
-  const quantity = async (id, n) =>
+  const setQuantity = (id, n) =>
     run(async () => {
-      C(await api("/cart", "PUT", { productId: id, quantity: n }));
+      setCart(await api("/cart", "PUT", { productId: id, quantity: n }));
       sessionStorage.removeItem("checkoutKey");
-      T(n ? "Your bag has been updated ✨" : "Item removed");
+      setToast(n ? "Bag updated" : "Removed from bag");
     });
-  const total = cart.reduce((s, i) => s + Number(i.price) * i.quantity, 0);
+  const addToBag = (p) =>
+    setQuantity(
+      p.id,
+      (cart.find((c) => c.productId === p.id)?.quantity || 0) + 1,
+    );
+  const open = (p) => {
+    setDetail(p);
+    fetch("/api/products/" + p.id).catch(() => {});
+  };
   const formData = (e) => Object.fromEntries(new FormData(e.target));
-  const orderCards = (rows, owner = false) =>
-    rows.map((o) => (
-      <article className="order" key={o.id}>
-        <div>
-          <b>Order #{o.id}</b>
-          <span className="badge">{o.status}</span>
-        </div>
-        {o.items.map((i) => (
-          <p key={i.id}>
-            {i.product.name} × {i.quantity}
-            <strong>${(Number(i.price) * i.quantity).toFixed(2)}</strong>
-          </p>
-        ))}
-        {!owner && o.status === "PENDING" && (
-          <button
-            onClick={() =>
-              run(async () => {
-                await api("/orders/" + o.id + "/cancel", "POST");
-                navigate("Orders");
-              })
-            }
-          >
-            Cancel order
-          </button>
-        )}
-        {owner && ["PENDING", "SHIPPED"].includes(o.status) && (
-          <button
-            onClick={() =>
-              run(async () => {
-                await api("/merchant/orders/" + o.id, "POST", {
-                  status: o.status === "PENDING" ? "SHIPPED" : "DELIVERED",
-                });
-                navigate("Dashboard");
-              })
-            }
-          >
-            Mark {o.status === "PENDING" ? "shipped" : "delivered"}
-          </button>
-        )}
-      </article>
-    ));
-  return (
-    <>
-      <div className="announcement">
-        A world of independent finds{" "}
-        <span>Made for your everyday moments ✦</span>
-      </div>
+  const bagCount = cart.reduce((s, i) => s + i.quantity, 0);
+  const toggleSaved = (id) =>
+    setSaved(
+      saved.includes(id) ? saved.filter((x) => x !== id) : [...saved, id],
+    );
+
+  const shown = products
+    .filter((p) => !onlySaved || saved.includes(p.id))
+    .sort((a, b) =>
+      sort === "low"
+        ? Number(a.price) - Number(b.price)
+        : sort === "high"
+          ? Number(b.price) - Number(a.price)
+          : sort === "name"
+            ? a.name.localeCompare(b.name)
+            : 0,
+    );
+
+  const orderCard = (o, owner = false) => (
+    <article className="card order" key={o.id}>
       <header>
-        <a className="brand" onClick={() => navigate("Shop")}>
-          vendora<span>●</span>
-        </a>
-        <nav>
-          {[
-            "Shop",
-            "Orders",
-            ...(user?.role === "MERCHANT" ? ["Dashboard"] : []),
-            ...(user?.role === "ADMIN" ? ["Admin"] : []),
-          ].map((p) => (
+        <div>
+          <b>{o.orderNumber || "Order #" + o.id}</b>
+          <small>
+            {o.store?.name} · {date(o.createdAt)}
+          </small>
+        </div>
+        <Badge status={o.status} />
+      </header>
+      <ul>
+        {o.items.map((i) => (
+          <li key={i.id}>
+            <span>
+              {i.product.name} <em>× {i.quantity}</em>
+            </span>
+            <span>{money(Number(i.price) * i.quantity, o.currency)}</span>
+          </li>
+        ))}
+      </ul>
+      <footer>
+        <b>Total {money(o.total, o.currency)}</b>
+        <div className="row">
+          {!owner && o.status === "PENDING" && (
             <button
-              className={page === p ? "selected" : ""}
-              onClick={() => navigate(p)}
-              key={p}
-            >
-              {p}
-            </button>
-          ))}
-        </nav>
-        <div className="actions">
-          <button onClick={() => navigate("Cart")}>
-            Bag ({cart.reduce((s, i) => s + i.quantity, 0)})
-          </button>
-          {user ? (
-            <button
+              className="ghost"
               onClick={() =>
                 run(async () => {
-                  await api("/logout", "POST");
-                  U(null);
-                  P("Shop");
-                  C([]);
+                  await api("/orders/" + o.id + "/cancel", "POST");
+                  await navigate("Orders");
+                  setToast("Order cancelled");
                 })
               }
             >
-              {user.name} · Sign out
+              Cancel order
             </button>
-          ) : (
-            <button onClick={() => P("Sign in")}>Sign in ↗</button>
           )}
+          {owner &&
+            ["PENDING", "PAID", "FULFILLED", "SHIPPED"].includes(o.status) && (
+              <button
+                className="primary small"
+                onClick={() =>
+                  run(async () => {
+                    await api(
+                      "/merchant/orders/" + o.id + "?store=" + o.storeId,
+                      "POST",
+                      {
+                        status:
+                          o.status === "SHIPPED" ? "DELIVERED" : "SHIPPED",
+                      },
+                    );
+                    await navigate("Dashboard");
+                  })
+                }
+              >
+                Mark {o.status === "SHIPPED" ? "delivered" : "shipped"}
+              </button>
+            )}
+        </div>
+      </footer>
+    </article>
+  );
+
+  const navItems = [
+    "Shop",
+    ...(user ? ["Orders"] : []),
+    ...(user?.role === "MERCHANT" ? ["Dashboard"] : []),
+    ...(user?.role === "ADMIN" ? ["Admin"] : []),
+  ];
+
+  return (
+    <>
+      <header className="topbar">
+        <div className="wrap topbar-inner">
+          <button className="brand" onClick={() => navigate("Shop")}>
+            vendora<span>.</span>
+          </button>
+          <nav>
+            {navItems.map((p) => (
+              <button
+                key={p}
+                className={page === p ? "active" : ""}
+                onClick={() => navigate(p)}
+              >
+                {p}
+              </button>
+            ))}
+          </nav>
+          <div className="topbar-actions">
+            <button className="bag" onClick={() => navigate("Cart")}>
+              Bag
+              {bagCount > 0 && <span className="count">{bagCount}</span>}
+            </button>
+            {user ? (
+              <div className="user">
+                <span className="avatar">{user.name.charAt(0)}</span>
+                <div>
+                  <b>{user.name}</b>
+                  <small>{user.role.toLowerCase()}</small>
+                </div>
+                <button
+                  className="link"
+                  onClick={() =>
+                    run(async () => {
+                      await api("/logout", "POST");
+                      setUser(null);
+                      setCart([]);
+                      setPage("Shop");
+                    })
+                  }
+                >
+                  Sign out
+                </button>
+              </div>
+            ) : (
+              <button
+                className="primary small"
+                onClick={() => setPage("Sign in")}
+              >
+                Sign in
+              </button>
+            )}
+          </div>
         </div>
       </header>
-      <main>
+
+      <main className="wrap">
         {toast && (
           <div className="toast" role="status">
             ✓ {toast}
           </div>
         )}
         {message && (
-          <div role="alert" className="notice">
-            {message}
+          <div role="alert" className={"notice " + message.tone}>
+            <span>{message.text}</span>
+            <button
+              className="link"
+              onClick={() => setMessage(null)}
+              aria-label="Dismiss"
+            >
+              ×
+            </button>
           </div>
         )}
+
         {page === "Shop" && (
           <>
             <section className="hero">
               <div>
-                <small>THE EVERYDAY, A LITTLE MORE BEAUTIFUL</small>
-                <h1>
-                  Little things.
-                  <br />
-                  <em>Lovely living.</em>
-                </h1>
+                <small className="eyebrow">
+                  Independent stores · one marketplace
+                </small>
+                <h1>Find something made with care.</h1>
                 <p>
-                  Discover thoughtful pieces from independent stores.
-                  <br />
-                  For your space, your rituals, and everything in between.
+                  Browse thousands of products from independent stores, and
+                  check out from several shops in one go.
                 </p>
-                <a href="#catalog">
-                  Find your favourites <span>↗</span>
-                </a>
-                <div className="hero-note">
-                  <span>✧ Curated with care</span>
-                  <span>♡ Independent by nature</span>
-                </div>
               </div>
-              <div className="hero-art">
-                <img
-                  src="/images/hero.jpg"
-                  alt="A warm, thoughtfully styled living room"
-                />
-                <div className="floating-note">
-                  <small>THE SLOW LIVING EDIT</small>
-                  <b>A softer kind of everyday.</b>
-                  <a href="#catalog">Explore the edit ↗</a>
+              <div className="hero-stats">
+                <div>
+                  <b>200</b>
+                  <span>stores</span>
+                </div>
+                <div>
+                  <b>{categories.length || 12}</b>
+                  <span>categories</span>
+                </div>
+                <div>
+                  <b>Cash</b>
+                  <span>on delivery</span>
                 </div>
               </div>
             </section>
-            <div className="benefits">
-              <span>✧ Thoughtful everyday design</span>
-              <span>◇ Discover independent stores</span>
-              <span>♡ Find something that feels like you</span>
+
+            <div className="chips" role="tablist" aria-label="Categories">
+              {[{ id: "", name: "All" }, ...categories].map((c) => (
+                <button
+                  key={c.id || "all"}
+                  role="tab"
+                  aria-selected={category === c.id}
+                  className={category === c.id ? "chip active" : "chip"}
+                  onClick={() => {
+                    setCategory(c.id);
+                    setOnlySaved(false);
+                    load(query, c.id);
+                  }}
+                >
+                  {c.id && <span>{look(c.id)[0]}</span>}
+                  {c.name}
+                </button>
+              ))}
             </div>
-            <div className="section-title" id="catalog">
-              <div>
-                <small>GOOD FINDS, GREAT FEELINGS</small>
-                <h2>Your next little favourite</h2>
-              </div>
-              <span>
-                {
-                  products.filter((p) => !onlySaved || saved.includes(p.id))
-                    .length
-                }{" "}
-                discoveries
-              </span>
-            </div>
+
             <form
-              className="filters"
+              className="toolbar"
               onSubmit={(e) => {
                 e.preventDefault();
                 load();
               }}
             >
-              <input
-                aria-label="Search products"
-                placeholder="Find something lovely…"
-                value={query}
-                onChange={(e) => Q(e.target.value)}
-              />
-              <select
-                aria-label="Category"
-                value={category}
-                onChange={(e) => CT(e.target.value)}
-              >
-                <option value="">All categories</option>
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-              <button>Search ↗</button>
+              <div className="search">
+                <span aria-hidden="true">⌕</span>
+                <input
+                  aria-label="Search products"
+                  placeholder="Search products, e.g. olive oil, sneakers…"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+                <button className="primary small">Search</button>
+              </div>
               <select
                 aria-label="Sort products"
                 value={sort}
-                onChange={(e) => SS(e.target.value)}
+                onChange={(e) => setSort(e.target.value)}
               >
-                <option value="featured">Featured finds</option>
+                <option value="featured">Newest first</option>
                 <option value="low">Price: low to high</option>
                 <option value="high">Price: high to low</option>
                 <option value="name">Name: A to Z</option>
@@ -296,160 +455,113 @@ function App() {
               <button
                 type="button"
                 aria-pressed={onlySaved}
-                className={onlySaved ? "selected" : ""}
-                onClick={() => OS(!onlySaved)}
+                className={onlySaved ? "toggle on" : "toggle"}
+                onClick={() => setOnlySaved(!onlySaved)}
               >
-                ♡ Saved ({saved.length})
+                ♥ Saved {saved.length > 0 && `(${saved.length})`}
               </button>
             </form>
+
+            <p className="result-count">
+              {shown.length} products{category && " in " + category}
+              {query && ` matching “${query}”`}
+            </p>
+
             <div className="grid">
-              {products
-                .filter((p) => !onlySaved || saved.includes(p.id))
-                .sort((a, b) =>
-                  sort === "low"
-                    ? Number(a.price) - Number(b.price)
-                    : sort === "high"
-                      ? Number(b.price) - Number(a.price)
-                      : sort === "name"
-                        ? a.name.localeCompare(b.name)
-                        : 0,
-                )
-                .map((p, i) => (
-                  <article className="product" key={p.id}>
-                    <div className={"art art" + (i % 4)}>
-                      <button
-                        className="image-button"
-                        aria-label={"View " + p.name}
-                        onClick={() => D(p)}
-                      >
-                        <img src={photo(p)} alt={p.name} loading="lazy" />
-                      </button>
-                      <label>{p.category.name}</label>
-                      <button
-                        className={
-                          "heart " + (saved.includes(p.id) ? "hearted" : "")
-                        }
-                        aria-label={"Save " + p.name}
-                        aria-pressed={saved.includes(p.id)}
-                        onClick={() =>
-                          SV(
-                            saved.includes(p.id)
-                              ? saved.filter((id) => id !== p.id)
-                              : [...saved, p.id],
-                          )
-                        }
-                      >
-                        {saved.includes(p.id) ? "♥" : "♡"}
-                      </button>
-                      <button className="quickview" onClick={() => D(p)}>
-                        Take a closer look ↗
-                      </button>
-                    </div>
-                    <div className="product-info">
-                      <small>{p.store.name}</small>
-                      <h3>
-                        <button onClick={() => D(p)}>{p.name}</button>
-                      </h3>
-                      <div className="product-bottom">
-                        <div>
-                          <b>${Number(p.price).toFixed(2)}</b>
-                          <span className="stock-note">
-                            {p.stock ? "In stock" : "Sold out"}
-                          </span>
-                        </div>
-                        <button
-                          disabled={!p.stock}
-                          onClick={() =>
-                            quantity(
-                              p.id,
-                              (cart.find((c) => c.productId === p.id)
-                                ?.quantity || 0) + 1,
-                            )
-                          }
-                        >
-                          {p.stock ? "Add to bag +" : "Sold out"}
-                        </button>
+              {shown.map((p) => (
+                <article className="product card" key={p.id}>
+                  <button
+                    className="product-media"
+                    aria-label={"View " + p.name}
+                    onClick={() => open(p)}
+                  >
+                    <Tile category={p.category.name} />
+                  </button>
+                  <button
+                    className={"heart" + (saved.includes(p.id) ? " on" : "")}
+                    aria-label={"Save " + p.name}
+                    aria-pressed={saved.includes(p.id)}
+                    onClick={() => toggleSaved(p.id)}
+                  >
+                    {saved.includes(p.id) ? "♥" : "♡"}
+                  </button>
+                  <div className="product-body">
+                    <small>{p.store?.name}</small>
+                    <h3>
+                      <button onClick={() => open(p)}>{p.name}</button>
+                    </h3>
+                    <div className="product-foot">
+                      <div>
+                        <b>{money(p.price, p.currency)}</b>
+                        <span className={p.stock ? "stock" : "stock out"}>
+                          {p.stock ? p.stock + " in stock" : "Sold out"}
+                        </span>
                       </div>
+                      <button
+                        className="add"
+                        disabled={!p.stock || busy}
+                        aria-label={"Add " + p.name + " to bag"}
+                        onClick={() => addToBag(p)}
+                      >
+                        +
+                      </button>
                     </div>
-                  </article>
-                ))}
+                  </div>
+                </article>
+              ))}
             </div>
-            {!products.length && (
-              <p className="empty">
-                No products to display. Check the services or try another
-                search.
-              </p>
-            )}
-            {onlySaved && !products.some((p) => saved.includes(p.id)) && (
-              <p className="empty">
-                Your favourites live here. Tap a heart on any product to save
-                it.
-              </p>
-            )}
-            <section className="editorial">
-              <div>
-                <small>SMALL STORES. BIG PERSONALITY.</small>
-                <h2>
-                  Behind every find,
-                  <br />
-                  an independent story.
-                </h2>
-                <p>
-                  Discover a collection of stores with their own point of view.
-                  <br />
-                  Your next favourite might be one scroll away.
-                </p>
+            {!shown.length && (
+              <div className="empty card">
+                {onlySaved
+                  ? "Tap the heart on any product to save it here."
+                  : "No products found. Try another search or category."}
               </div>
-              <button
-                onClick={() => {
-                  Q("");
-                  CT("");
-                  OS(false);
-                  run(async () => PS(await api("/products")));
-                  document
-                    .getElementById("catalog")
-                    .scrollIntoView({ behavior: "smooth" });
-                }}
-              >
-                Explore all finds ↗
-              </button>
-            </section>
+            )}
+            {more && !onlySaved && (
+              <div className="center">
+                <button className="ghost" disabled={busy} onClick={loadMore}>
+                  {busy ? "Loading…" : "Show more products"}
+                </button>
+              </div>
+            )}
           </>
         )}
+
         {["Sign in", "Register"].includes(page) && (
-          <section className="panel">
-            <small>WELCOME TO VENDORA</small>
-            <h1>
-              {page === "Register"
-                ? "Make yourself at home."
-                : "Good to see you."}
-            </h1>
+          <section className="auth card">
+            <small className="eyebrow">Welcome to Vendora</small>
+            <h1>{page === "Register" ? "Create your account" : "Sign in"}</h1>
             <form
+              className="form"
               onSubmit={(e) => {
                 e.preventDefault();
                 let data = formData(e);
                 run(async () => {
                   if (page === "Register") {
                     await api("/register", "POST", data);
-                    P("Sign in");
-                    M("Account created. Sign in to continue.");
+                    setPage("Sign in");
+                    setMessage({
+                      tone: "success",
+                      text: "Account created. Sign in to continue.",
+                    });
                   } else {
-                    U(await api("/login", "POST", data));
-                    C(await api("/cart"));
-                    P("Shop");
+                    setUser(await api("/login", "POST", data));
+                    setCart(await api("/cart"));
+                    setPage("Shop");
+                    setToast("Signed in");
                   }
                 });
               }}
             >
               {page === "Register" && (
                 <label>
-                  Name
+                  Full name
                   <input name="name" required />
                 </label>
               )}
               <label>
                 Email
-                <input type="email" name="email" required />
+                <input type="email" name="email" id="email" required />
               </label>
               <label>
                 Password
@@ -462,325 +574,593 @@ function App() {
               </label>
               {page === "Register" && (
                 <label>
-                  Store name (only for merchants)
+                  Store name{" "}
+                  <span className="hint">only if you are a merchant</span>
                   <input name="storeName" />
                 </label>
               )}
-              <button className="primary">{page}</button>
+              <button className="primary" disabled={busy}>
+                {page === "Register" ? "Create account" : "Sign in"}
+              </button>
             </form>
             <button
-              onClick={() => P(page === "Register" ? "Sign in" : "Register")}
+              className="link"
+              onClick={() =>
+                setPage(page === "Register" ? "Sign in" : "Register")
+              }
             >
               {page === "Register"
-                ? "Already have an account?"
-                : "Create an account"}
+                ? "Already have an account? Sign in"
+                : "New here? Create an account"}
             </button>
-          </section>
-        )}
-        {page === "Cart" && (
-          <section className="panel">
-            <h1>Your bag.</h1>
-            {cart.map((i) => (
-              <div className="cartrow" key={i.productId}>
-                <img className="cart-image" src={photo(i)} alt={i.name} />
-                <div>
-                  <b>{i.name}</b>
-                  <p>${Number(i.price).toFixed(2)}</p>
+            {page === "Sign in" && (
+              <div className="demo">
+                <small>Demo accounts · password VendoraDemo2026!</small>
+                <div className="row">
+                  {DEMO_ACCOUNTS.map(([role, email]) => (
+                    <button
+                      key={email}
+                      className="chip"
+                      onClick={() =>
+                        (document.getElementById("email").value = email)
+                      }
+                    >
+                      {role}
+                    </button>
+                  ))}
                 </div>
-                <input
-                  aria-label={"Quantity for " + i.name}
-                  type="number"
-                  min="0"
-                  max="1000"
-                  value={i.quantity}
-                  onChange={(e) =>
-                    quantity(i.productId, Number(e.target.value))
-                  }
-                />
-                <button onClick={() => quantity(i.productId, 0)}>Remove</button>
               </div>
-            ))}
-            <h2>Total ${total.toFixed(2)}</h2>
-            {cart.length > 0 && (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  let data = formData(e);
-                  run(async () => {
-                    let key =
-                      sessionStorage.getItem("checkoutKey") ||
-                      crypto.randomUUID();
-                    sessionStorage.setItem("checkoutKey", key);
-                    await api("/checkout", "POST", {
-                      ...data,
-                      requestKey: key,
-                    });
-                    sessionStorage.removeItem("checkoutKey");
-                    C(await api("/cart"));
-                    navigate("Orders");
-                    M("Order placed. Payment method: cash on delivery.");
-                  });
-                }}
-              >
-                <label>
-                  Shipping address
-                  <textarea name="address" required minLength={8} />
-                </label>
-                <p>Payment: cash on delivery</p>
-                <button className="primary" disabled={!user}>
-                  Place order
-                </button>
-                {!user && (
-                  <button type="button" onClick={() => P("Sign in")}>
-                    Sign in to checkout
-                  </button>
-                )}
-              </form>
             )}
           </section>
         )}
-        {page === "Orders" && (
+
+        {page === "Cart" && (
           <>
-            <h1>Your orders.</h1>
-            {orderCards(orders)}
-            {!orders.length && <p>No orders yet.</p>}
+            <h1 className="page-title">Your bag</h1>
+            {!cart.length ? (
+              <div className="empty card">
+                Your bag is empty.{" "}
+                <button className="link" onClick={() => navigate("Shop")}>
+                  Continue shopping
+                </button>
+              </div>
+            ) : (
+              <div className="split">
+                <section className="card">
+                  {cart.map((i) => (
+                    <div className="bag-row" key={i.productId}>
+                      <Tile category={i.category} size="small" />
+                      <div>
+                        <b>{i.name}</b>
+                        <small>{i.storeName}</small>
+                        <span>{money(i.price, i.currency)}</span>
+                      </div>
+                      <div className="stepper">
+                        <button
+                          aria-label="Less"
+                          onClick={() =>
+                            setQuantity(i.productId, i.quantity - 1)
+                          }
+                        >
+                          −
+                        </button>
+                        <span>{i.quantity}</span>
+                        <button
+                          aria-label="More"
+                          onClick={() =>
+                            setQuantity(i.productId, i.quantity + 1)
+                          }
+                        >
+                          +
+                        </button>
+                      </div>
+                      <button
+                        className="link"
+                        onClick={() => setQuantity(i.productId, 0)}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+                  <p className="note">
+                    Products from {new Set(cart.map((i) => i.storeId)).size}{" "}
+                    store(s): each store gets its own order.
+                  </p>
+                </section>
+                <aside className="card summary">
+                  <h2>Summary</h2>
+                  <div className="line">
+                    <span>Items</span>
+                    <span>{bagCount}</span>
+                  </div>
+                  <div className="line total">
+                    <span>Total</span>
+                    <span>
+                      {totalsByCurrency(
+                        cart.map((i) => ({
+                          currency: i.currency,
+                          amount: Number(i.price) * i.quantity,
+                        })),
+                      )}
+                    </span>
+                  </div>
+                  <form
+                    className="form"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      let data = formData(e);
+                      run(async () => {
+                        let key =
+                          sessionStorage.getItem("checkoutKey") ||
+                          crypto.randomUUID();
+                        sessionStorage.setItem("checkoutKey", key);
+                        await api("/checkout", "POST", {
+                          ...data,
+                          requestKey: key,
+                        });
+                        sessionStorage.removeItem("checkoutKey");
+                        setCart(await api("/cart"));
+                        await navigate("Orders");
+                        setMessage({
+                          tone: "success",
+                          text: "Order placed. Payment: cash on delivery.",
+                        });
+                      });
+                    }}
+                  >
+                    <label>
+                      Shipping address
+                      <textarea
+                        name="address"
+                        required
+                        minLength={8}
+                        rows={2}
+                      />
+                    </label>
+                    <div className="two">
+                      <label>
+                        City
+                        <input name="city" maxLength={80} />
+                      </label>
+                      <label>
+                        Country
+                        <input
+                          name="country"
+                          defaultValue="PS"
+                          required
+                          pattern="[A-Za-z]{2}"
+                          maxLength={2}
+                        />
+                      </label>
+                    </div>
+                    <small className="hint">Payment: cash on delivery</small>
+                    {user ? (
+                      <button className="primary" disabled={busy}>
+                        {busy ? "Placing order…" : "Place order"}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="primary"
+                        onClick={() => setPage("Sign in")}
+                      >
+                        Sign in to check out
+                      </button>
+                    )}
+                  </form>
+                </aside>
+              </div>
+            )}
           </>
         )}
+
+        {page === "Orders" && (
+          <>
+            <h1 className="page-title">Your orders</h1>
+            <div className="stack">{orders.map((o) => orderCard(o))}</div>
+            {!orders.length && <div className="empty card">No orders yet.</div>}
+          </>
+        )}
+
         {page === "Dashboard" && merchant && (
           <>
-            <small>MERCHANT WORKSPACE</small>
-            <h1>{merchant.store.name}</h1>
-            <div className="stats">
-              <article>
-                <small>PRODUCTS</small>
-                <h2>{merchant.products.length}</h2>
-              </article>
-              <article>
-                <small>RECENT ORDERS</small>
-                <h2>{merchant.orders.length}</h2>
-              </article>
-              <article>
-                <small>RECENT SALES · EXCLUDING CANCELLATIONS</small>
-                <h2>
-                  $
-                  {merchant.orders
-                    .filter((o) => o.status !== "CANCELLED")
-                    .reduce(
-                      (s, o) =>
-                        s +
-                        o.items.reduce(
-                          (t, i) => t + Number(i.price) * i.quantity,
-                          0,
-                        ),
-                      0,
-                    )
-                    .toFixed(2)}
-                </h2>
-              </article>
+            <div className="page-head">
+              <div>
+                <small className="eyebrow">Merchant workspace</small>
+                <h1 className="page-title">{merchant.store.name}</h1>
+              </div>
+              {merchant.stores.length > 1 && (
+                <select
+                  aria-label="Store"
+                  value={merchant.store.id}
+                  onChange={(e) => {
+                    let store = e.target.value;
+                    setShop(store);
+                    run(async () =>
+                      setMerchant(await api("/merchant?store=" + store)),
+                    );
+                  }}
+                >
+                  {merchant.stores.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
-            <h2>Add a product</h2>
-            <form
-              className="productform"
-              onSubmit={(e) => {
-                e.preventDefault();
-                let f = e.target,
-                  d = formData(e);
-                run(async () => {
-                  await api("/merchant/products", "POST", {
-                    ...d,
-                    stock: Number(d.stock),
-                    categoryId: Number(d.categoryId),
-                  });
-                  f.reset();
-                  navigate("Dashboard");
-                });
-              }}
-            >
-              <input name="name" placeholder="Product name" required />
-              <input
-                name="price"
-                type="number"
-                min="0.01"
-                step="0.01"
-                placeholder="Price"
-                required
-              />
-              <input
-                name="stock"
-                type="number"
-                min="0"
-                placeholder="Stock"
-                required
-              />
-              <select name="categoryId">
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-              <input name="description" placeholder="Description" />
-              <button className="primary">Add product</button>
-            </form>
-            <h2>Inventory</h2>
-            {merchant.products.map((p) => (
+            <div className="stats">
+              <div className="card stat">
+                <small>Products (latest)</small>
+                <b>{merchant.products.length}</b>
+              </div>
+              <div className="card stat">
+                <small>Recent orders</small>
+                <b>{merchant.orders.length}</b>
+              </div>
+              <div className="card stat">
+                <small>Waiting to ship</small>
+                <b>
+                  {
+                    merchant.orders.filter((o) =>
+                      ["PENDING", "PAID", "FULFILLED"].includes(o.status),
+                    ).length
+                  }
+                </b>
+              </div>
+              <div className="card stat">
+                <small>Recent sales</small>
+                <b>
+                  {money(
+                    merchant.orders
+                      .filter(
+                        (o) => !["CANCELLED", "REFUNDED"].includes(o.status),
+                      )
+                      .reduce((s, o) => s + Number(o.total), 0),
+                    merchant.store.currency,
+                  )}
+                </b>
+              </div>
+            </div>
+
+            <section className="card">
+              <h2>Add a product</h2>
               <form
-                className="inventory"
-                key={p.id}
+                className="inline-form"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  let d = formData(e);
+                  let f = e.target,
+                    d = formData(e);
                   run(async () => {
-                    await api("/merchant/products", "POST", {
-                      ...p,
-                      ...d,
-                      stock: Number(d.stock),
-                    });
-                    navigate("Dashboard");
+                    await api(
+                      "/merchant/products?store=" + merchant.store.id,
+                      "POST",
+                      {
+                        ...d,
+                        stock: Number(d.stock),
+                      },
+                    );
+                    f.reset();
+                    await navigate("Dashboard");
+                    setToast("Product added");
                   });
                 }}
               >
-                <b>{p.name}</b>
-                <label>
-                  Price
-                  <input
-                    name="price"
-                    defaultValue={p.price}
-                    type="number"
-                    min="0.01"
-                    step="0.01"
-                  />
-                </label>
-                <label>
-                  Stock
-                  <input
-                    name="stock"
-                    defaultValue={p.stock}
-                    type="number"
-                    min="0"
-                  />
-                </label>
-                <button>Save</button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    run(async () => {
-                      await api("/merchant/products", "POST", {
-                        ...p,
-                        active: !p.active,
-                      });
-                      navigate("Dashboard");
-                    })
-                  }
-                >
-                  {p.active ? "Deactivate" : "Activate"}
-                </button>
+                <input name="name" placeholder="Product name" required />
+                <select name="category" aria-label="Category">
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  name="price"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  placeholder={"Price (" + merchant.store.currency + ")"}
+                  required
+                />
+                <input
+                  name="stock"
+                  type="number"
+                  min="0"
+                  placeholder="Stock"
+                  required
+                />
+                <input name="sku" placeholder="SKU (optional)" maxLength={40} />
+                <button className="primary">Add</button>
               </form>
-            ))}
-            <h2>Store orders</h2>
-            {orderCards(merchant.orders, true)}
+            </section>
+
+            <section className="card">
+              <h2>Inventory</h2>
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Product</th>
+                      <th>SKU</th>
+                      <th>Price ({merchant.store.currency})</th>
+                      <th>Stock</th>
+                      <th>Status</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {merchant.products.map((p) => (
+                      <tr key={p.id}>
+                        <td>
+                          <div className="cell-product">
+                            <Tile category={p.category.name} size="tiny" />
+                            <div>
+                              <b>{p.name}</b>
+                              <small>{p.category.name}</small>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="muted">{p.sku}</td>
+                        <td>
+                          <input
+                            form={"p" + p.id}
+                            name="price"
+                            defaultValue={p.price}
+                            type="number"
+                            min="0.01"
+                            step="0.01"
+                          />
+                        </td>
+                        <td>
+                          <input
+                            form={"p" + p.id}
+                            name="stock"
+                            defaultValue={p.stock}
+                            type="number"
+                            min="0"
+                          />
+                        </td>
+                        <td>
+                          <span
+                            className={"badge " + (p.active ? "green" : "grey")}
+                          >
+                            {p.active ? "Active" : "Hidden"}
+                          </span>
+                        </td>
+                        <td>
+                          <form
+                            id={"p" + p.id}
+                            className="row end"
+                            onSubmit={(e) => {
+                              e.preventDefault();
+                              let d = formData(e);
+                              run(async () => {
+                                await api(
+                                  "/merchant/products?store=" +
+                                    merchant.store.id,
+                                  "POST",
+                                  { ...p, ...d, stock: Number(d.stock) },
+                                );
+                                await navigate("Dashboard");
+                                setToast("Saved");
+                              });
+                            }}
+                          >
+                            <button className="ghost small">Save</button>
+                            <button
+                              type="button"
+                              className="link"
+                              onClick={() =>
+                                run(async () => {
+                                  await api(
+                                    "/merchant/products?store=" +
+                                      merchant.store.id,
+                                    "POST",
+                                    { ...p, active: !p.active },
+                                  );
+                                  await navigate("Dashboard");
+                                })
+                              }
+                            >
+                              {p.active ? "Hide" : "Show"}
+                            </button>
+                          </form>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <h2 className="section-title">Store orders</h2>
+            <div className="stack">
+              {merchant.orders.map((o) => orderCard(o, true))}
+            </div>
           </>
         )}
+
         {page === "Admin" && (
           <>
-            <h1>Platform overview.</h1>
-            {stores.map((s) => (
-              <article className="order" key={s.id}>
-                <h2>{s.name}</h2>
-                <p>
-                  {s.owner.email} · {s.status}
-                </p>
-                {["APPROVED", "SUSPENDED", "REJECTED"].map((status) => (
-                  <button
-                    key={status}
-                    onClick={() =>
-                      run(async () => {
-                        await api("/admin/stores/" + s.id, "POST", { status });
-                        navigate("Admin");
-                      })
-                    }
-                  >
-                    {status}
-                  </button>
-                ))}
-              </article>
-            ))}
-            <h2>Add category</h2>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                let d = formData(e);
-                run(async () => {
-                  await api("/admin/categories", "POST", d);
-                  CS(await api("/categories"));
-                  M("Category added");
-                });
-              }}
-            >
-              <input name="name" required />
-              <button>Add</button>
-            </form>
-            <p>
-              Monitoring: open http://localhost:5601 and create a data view for
-              vendora-events* using @timestamp.
-            </p>
+            <div className="page-head">
+              <div>
+                <small className="eyebrow">Platform admin</small>
+                <h1 className="page-title">Stores</h1>
+              </div>
+            </div>
+            <div className="stats">
+              {["APPROVED", "PENDING", "SUSPENDED", "REJECTED"].map((s) => (
+                <div className="card stat" key={s}>
+                  <small>{s.charAt(0) + s.slice(1).toLowerCase()}</small>
+                  <b>{stores.filter((x) => x.status === s).length}</b>
+                </div>
+              ))}
+            </div>
+            <section className="card">
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Store</th>
+                      <th>Owner</th>
+                      <th>Status</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[...stores]
+                      .sort(
+                        (a, b) =>
+                          (b.status === "PENDING") - (a.status === "PENDING") ||
+                          a.id - b.id,
+                      )
+                      .map((s) => (
+                        <tr key={s.id}>
+                          <td className="muted">{s.id}</td>
+                          <td>
+                            <b>{s.name}</b>
+                          </td>
+                          <td>
+                            {s.owner.name}
+                            <small className="block muted">
+                              {s.owner.email}
+                            </small>
+                          </td>
+                          <td>
+                            <Badge status={s.status} />
+                          </td>
+                          <td>
+                            <div className="row end">
+                              {["APPROVED", "SUSPENDED", "REJECTED"]
+                                .filter((status) => status !== s.status)
+                                .map((status) => (
+                                  <button
+                                    key={status}
+                                    className={
+                                      status === "APPROVED"
+                                        ? "ghost small"
+                                        : "link"
+                                    }
+                                    onClick={() =>
+                                      run(async () => {
+                                        await api(
+                                          "/admin/stores/" + s.id,
+                                          "POST",
+                                          { status },
+                                        );
+                                        await navigate("Admin");
+                                      })
+                                    }
+                                  >
+                                    {status === "APPROVED"
+                                      ? "Approve"
+                                      : status === "SUSPENDED"
+                                        ? "Suspend"
+                                        : "Reject"}
+                                  </button>
+                                ))}
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+            <section className="card">
+              <h2>Add a category</h2>
+              <form
+                className="inline-form"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  let f = e.target,
+                    d = formData(e);
+                  run(async () => {
+                    await api("/admin/categories", "POST", d);
+                    setCategories(await api("/categories"));
+                    f.reset();
+                    setToast("Category added");
+                  });
+                }}
+              >
+                <input name="name" placeholder="Category name" required />
+                <button className="primary">Add</button>
+              </form>
+              <p className="note">
+                Monitoring: open http://localhost:5601 (Kibana) and create a
+                data view for vendora-events* on @timestamp.
+              </p>
+            </section>
           </>
         )}
+
         {detail && (
-          <div className="modal-backdrop" onClick={() => D(null)}>
+          <div className="modal-backdrop" onClick={() => setDetail(null)}>
             <section
-              className="product-modal"
+              className="modal"
               role="dialog"
               aria-modal="true"
               aria-label={detail.name}
               onClick={(e) => e.stopPropagation()}
             >
               <button
-                className="close-modal"
+                className="close"
                 autoFocus
-                onClick={() => D(null)}
+                onClick={() => setDetail(null)}
                 aria-label="Close product details"
               >
                 ×
               </button>
-              <img src={photo(detail)} alt={detail.name} />
-              <div>
-                <small>
-                  {detail.store.name} · {detail.category.name}
+              <Tile category={detail.category.name} size="large" />
+              <div className="modal-body">
+                <small className="eyebrow">
+                  {detail.category.name} · {detail.store?.name}
                 </small>
                 <h2>{detail.name}</h2>
-                <p>{detail.description}</p>
-                <h2>${Number(detail.price).toFixed(2)}</h2>
-                <p>
-                  {detail.stock} available · Sold by {detail.store.name}
-                </p>
-                <button
-                  className="primary"
-                  disabled={!detail.stock}
-                  onClick={() =>
-                    quantity(
-                      detail.id,
-                      (cart.find((c) => c.productId === detail.id)?.quantity ||
-                        0) + 1,
-                    )
-                  }
-                >
-                  Add to bag +
-                </button>
-                <p className="photo-note">
-                  Illustrative lifestyle photograph; demo catalogue.
-                </p>
+                <p className="price">{money(detail.price, detail.currency)}</p>
+                <dl>
+                  <dt>SKU</dt>
+                  <dd>{detail.sku}</dd>
+                  <dt>Availability</dt>
+                  <dd>
+                    {detail.stock ? detail.stock + " in stock" : "Sold out"}
+                  </dd>
+                  <dt>Sold by</dt>
+                  <dd>{detail.store?.name}</dd>
+                </dl>
+                <div className="row">
+                  <button
+                    className="primary"
+                    disabled={!detail.stock || busy}
+                    onClick={() => addToBag(detail)}
+                  >
+                    Add to bag
+                  </button>
+                  <button
+                    className="ghost"
+                    onClick={() => toggleSaved(detail.id)}
+                  >
+                    {saved.includes(detail.id) ? "♥ Saved" : "♡ Save"}
+                  </button>
+                </div>
               </div>
             </section>
           </div>
         )}
       </main>
-      <footer>
-        <b>vendora.</b>
-        <span>Independent stores. One connected marketplace.</span>
-        <small>GROUP 3 · ADVANCED DATABASE SYSTEMS</small>
+
+      <footer className="site-footer">
+        <div className="wrap">
+          <b>
+            vendora<span>.</span>
+          </b>
+          <span>Independent stores, one marketplace.</span>
+          <small>Group 3 · Advanced Database Systems</small>
+        </div>
       </footer>
     </>
   );
 }
+
 createRoot(document.getElementById("root")).render(<App />);

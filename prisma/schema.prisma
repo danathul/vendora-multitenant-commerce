@@ -1,83 +1,272 @@
 generator client {
   provider = "prisma-client-js"
 }
+
 datasource db {
   provider = "mysql"
-  url = env("DATABASE_URL")
+  url      = env("DATABASE_URL")
 }
-model User {
-  id Int @id @default(autoincrement())
-  name String
-  email String @unique
-  password String
-  role String @default("CUSTOMER")
-  stores Store[]
-  purchases Purchase[]
+
+enum TenantPlan {
+  basic
+  pro
+  enterprise
 }
+
+enum OrderStatus {
+  pending
+  paid
+  fulfilled
+  shipped
+  delivered
+  cancelled
+  refunded
+}
+
+enum OrderChannel {
+  web
+  mobile
+  pos
+  api
+}
+
+enum PaymentProvider {
+  card
+  paypal
+  cod
+  bank_transfer
+  wallet
+}
+
+enum PaymentStatus {
+  authorized
+  captured
+  failed
+  refunded
+}
+
+enum EventType {
+  page_view
+  product_view
+  search
+  add_to_cart
+  remove_from_cart
+  checkout_started
+  order_placed
+}
+
+enum EventDevice {
+  desktop
+  mobile
+  tablet
+  app
+}
+
+model Tenant {
+  id          Int        @id @default(autoincrement()) @db.UnsignedInt
+  name        String     @db.VarChar(120)
+  plan        TenantPlan @default(basic)
+  countryCode String     @map("country_code") @db.Char(2)
+  createdAt   DateTime   @map("created_at") @db.DateTime(0)
+  stores      Store[]
+
+  @@map("tenants")
+}
+
 model Store {
-  id Int @id @default(autoincrement())
-  name String
-  status String @default("PENDING")
-  ownerId Int
-  owner User @relation(fields: [ownerId], references: [id])
-  products Product[]
-  orders StoreOrder[]
+  id        Int        @id @default(autoincrement()) @db.UnsignedInt
+  tenantId  Int        @map("tenant_id") @db.UnsignedInt
+  name      String     @db.VarChar(120)
+  slug      String     @unique(map: "uq_stores_slug") @db.VarChar(120)
+  currency  String     @default("USD") @db.Char(3)
+  createdAt DateTime   @map("created_at") @db.DateTime(0)
+  tenant    Tenant     @relation(fields: [tenantId], references: [id], map: "fk_stores_tenant")
+  products  Product[]
+  customers Customer[]
+  orders    Order[]
+  approval  AppStoreApproval?
+
+  @@index([tenantId], map: "fk_stores_tenant")
+  @@map("stores")
 }
-model Category {
-  id Int @id @default(autoincrement())
-  name String @unique
-  products Product[]
-}
+
 model Product {
-  id Int @id @default(autoincrement())
-  name String
-  description String @db.Text
-  price Decimal @db.Decimal(12,2)
-  stock Int
-  active Boolean @default(true)
-  storeId Int
-  categoryId Int
-  store Store @relation(fields: [storeId], references: [id])
-  category Category @relation(fields: [categoryId], references: [id])
-  items OrderItem[]
-  @@index([storeId, active])
+  id         BigInt      @id @default(autoincrement()) @db.UnsignedBigInt
+  tenantId   Int         @map("tenant_id") @db.UnsignedInt
+  storeId    Int         @map("store_id") @db.UnsignedInt
+  sku        String      @db.VarChar(40)
+  title      String      @db.VarChar(200)
+  category   String      @db.VarChar(60)
+  price      Decimal     @db.Decimal(10, 2)
+  stockQty   Int         @default(0) @map("stock_qty")
+  isActive   Boolean     @default(true) @map("is_active")
+  createdAt  DateTime    @map("created_at") @db.DateTime(0)
+  store      Store       @relation(fields: [storeId], references: [id], map: "fk_products_store")
+  orderItems OrderItem[]
+
+  @@unique([storeId, sku], map: "uq_products_store_sku")
+  @@map("products")
 }
-model Purchase {
-  id Int @id @default(autoincrement())
-  customerId Int
-  requestKey String @unique
-  address String
-  createdAt DateTime @default(now())
-  customer User @relation(fields: [customerId], references: [id])
-  orders StoreOrder[]
-  @@index([customerId, createdAt])
+
+model Customer {
+  id          BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  tenantId    Int      @map("tenant_id") @db.UnsignedInt
+  storeId     Int      @map("store_id") @db.UnsignedInt
+  email       String   @db.VarChar(190)
+  firstName   String   @map("first_name") @db.VarChar(60)
+  lastName    String   @map("last_name") @db.VarChar(60)
+  phone       String?  @db.VarChar(30)
+  city        String?  @db.VarChar(80)
+  countryCode String   @map("country_code") @db.Char(2)
+  createdAt   DateTime @map("created_at") @db.DateTime(0)
+  store       Store    @relation(fields: [storeId], references: [id], map: "fk_customers_store")
+  orders      Order[]
+
+  @@unique([storeId, email], map: "uq_customers_store_email")
+  @@map("customers")
 }
-model StoreOrder {
-  id Int @id @default(autoincrement())
-  purchaseId Int
-  storeId Int
-  status String @default("PENDING")
-  purchase Purchase @relation(fields: [purchaseId], references: [id])
-  store Store @relation(fields: [storeId], references: [id])
-  items OrderItem[]
-  @@index([storeId, status])
-  @@unique([purchaseId, storeId])
+
+model Order {
+  id              BigInt       @id @default(autoincrement()) @db.UnsignedBigInt
+  tenantId        Int          @map("tenant_id") @db.UnsignedInt
+  storeId         Int          @map("store_id") @db.UnsignedInt
+  customerId      BigInt       @map("customer_id") @db.UnsignedBigInt
+  orderNumber     String       @map("order_number") @db.VarChar(24)
+  status          OrderStatus
+  channel         OrderChannel
+  currency        String       @db.Char(3)
+  subtotal        Decimal      @db.Decimal(12, 2)
+  shippingFee     Decimal      @default(0) @map("shipping_fee") @db.Decimal(10, 2)
+  discount        Decimal      @default(0) @db.Decimal(10, 2)
+  total           Decimal      @db.Decimal(12, 2)
+  itemCount       Int          @map("item_count") @db.UnsignedSmallInt
+  shippingCity    String?      @map("shipping_city") @db.VarChar(80)
+  shippingCountry String       @map("shipping_country") @db.Char(2)
+  createdAt       DateTime     @map("created_at") @db.DateTime(0)
+  updatedAt       DateTime     @map("updated_at") @db.DateTime(0)
+  store           Store        @relation(fields: [storeId], references: [id], map: "fk_orders_store")
+  customer        Customer     @relation(fields: [customerId], references: [id], map: "fk_orders_customer")
+  items           OrderItem[]
+  payments        Payment[]
+  checkout        AppCheckoutOrder?
+
+  @@index([storeId], map: "fk_orders_store")
+  @@index([customerId], map: "fk_orders_customer")
+  @@map("orders")
 }
+
 model OrderItem {
-  id Int @id @default(autoincrement())
-  orderId Int
-  productId Int
-  quantity Int
-  price Decimal @db.Decimal(12,2)
-  order StoreOrder @relation(fields: [orderId], references: [id])
-  product Product @relation(fields: [productId], references: [id])
-  @@unique([orderId, productId])
+  id        BigInt  @id @default(autoincrement()) @db.UnsignedBigInt
+  tenantId  Int     @map("tenant_id") @db.UnsignedInt
+  orderId   BigInt  @map("order_id") @db.UnsignedBigInt
+  productId BigInt  @map("product_id") @db.UnsignedBigInt
+  quantity  Int     @db.UnsignedSmallInt
+  unitPrice Decimal @map("unit_price") @db.Decimal(10, 2)
+  lineTotal Decimal @map("line_total") @db.Decimal(12, 2)
+  order     Order   @relation(fields: [orderId], references: [id], map: "fk_items_order")
+  product   Product @relation(fields: [productId], references: [id], map: "fk_items_product")
+
+  @@index([orderId], map: "fk_items_order")
+  @@index([productId], map: "fk_items_product")
+  @@map("order_items")
 }
-model ActivityEvent {
-  id BigInt @id @default(autoincrement())
-  eventKey String @unique @db.VarChar(80)
-  storeId Int
-  eventType String @db.VarChar(32)
-  createdAt DateTime
-  @@index([storeId, createdAt])
+
+model Payment {
+  id          BigInt          @id @default(autoincrement()) @db.UnsignedBigInt
+  tenantId    Int             @map("tenant_id") @db.UnsignedInt
+  orderId     BigInt          @map("order_id") @db.UnsignedBigInt
+  provider    PaymentProvider
+  status      PaymentStatus
+  amount      Decimal         @db.Decimal(12, 2)
+  currency    String          @db.Char(3)
+  providerRef String?         @map("provider_ref") @db.VarChar(64)
+  createdAt   DateTime        @map("created_at") @db.DateTime(0)
+  order       Order           @relation(fields: [orderId], references: [id], map: "fk_payments_order")
+
+  @@index([orderId], map: "fk_payments_order")
+  @@map("payments")
+}
+
+model Event {
+  id          BigInt      @id @default(autoincrement()) @db.UnsignedBigInt
+  tenantId    Int         @map("tenant_id") @db.UnsignedInt
+  storeId     Int         @map("store_id") @db.UnsignedInt
+  customerId  BigInt?     @map("customer_id") @db.UnsignedBigInt
+  sessionId   String      @map("session_id") @db.Char(32)
+  eventType   EventType   @map("event_type")
+  productId   BigInt?     @map("product_id") @db.UnsignedBigInt
+  orderId     BigInt?     @map("order_id") @db.UnsignedBigInt
+  device      EventDevice
+  countryCode String      @map("country_code") @db.Char(2)
+  properties  Json?
+  occurredAt  DateTime    @map("occurred_at") @db.DateTime(3)
+
+  @@map("events")
+}
+
+enum AppRole {
+  CUSTOMER
+  MERCHANT
+  ADMIN
+}
+
+enum AppStoreStatus {
+  PENDING
+  APPROVED
+  SUSPENDED
+  REJECTED
+}
+
+model AppUser {
+  id           BigInt              @id @default(autoincrement()) @db.UnsignedBigInt
+  email        String              @unique(map: "uq_app_users_email") @db.VarChar(190)
+  name         String              @db.VarChar(120)
+  passwordHash String              @map("password_hash") @db.VarChar(100)
+  role         AppRole             @default(CUSTOMER)
+  tenantId     Int?                @map("tenant_id") @db.UnsignedInt
+  createdAt    DateTime            @default(now()) @map("created_at") @db.DateTime(0)
+  checkouts    AppCheckoutRequest[]
+
+  @@index([tenantId], map: "ix_app_users_tenant")
+  @@map("app_users")
+}
+
+model AppStoreApproval {
+  storeId   Int            @id @map("store_id") @db.UnsignedInt
+  status    AppStoreStatus @default(PENDING)
+  updatedAt DateTime       @default(now()) @updatedAt @map("updated_at") @db.DateTime(0)
+  store     Store          @relation(fields: [storeId], references: [id])
+
+  @@index([status], map: "ix_app_store_approvals_status")
+  @@map("app_store_approvals")
+}
+
+model AppStoreOrderSeq {
+  storeId Int @id @map("store_id") @db.UnsignedInt
+  nextSeq Int @map("next_seq") @db.UnsignedInt
+
+  @@map("app_store_order_seq")
+}
+
+model AppCheckoutRequest {
+  id         BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  appUserId  BigInt             @map("app_user_id") @db.UnsignedBigInt
+  requestKey String             @map("request_key") @db.VarChar(100)
+  createdAt  DateTime           @default(now()) @map("created_at") @db.DateTime(0)
+  user       AppUser            @relation(fields: [appUserId], references: [id])
+  orders     AppCheckoutOrder[]
+
+  @@unique([appUserId, requestKey], map: "uq_app_checkout_user_key")
+  @@map("app_checkout_requests")
+}
+
+model AppCheckoutOrder {
+  orderId    BigInt             @id @map("order_id") @db.UnsignedBigInt
+  checkoutId BigInt             @map("checkout_id") @db.UnsignedBigInt
+  tenantId   Int                @map("tenant_id") @db.UnsignedInt
+  checkout   AppCheckoutRequest @relation(fields: [checkoutId], references: [id])
+  order      Order              @relation(fields: [orderId], references: [id])
+
+  @@index([checkoutId], map: "ix_app_checkout_orders_checkout")
+  @@map("app_checkout_orders")
 }

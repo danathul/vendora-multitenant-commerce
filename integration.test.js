@@ -31,13 +31,14 @@ test(
         200,
       );
     const products = (await customer("/products")).data;
-    let p = products[0],
-      q = products.find((x) => x.storeId !== p.storeId);
+    let p = products.find((x) => x.stock > 0),
+      q = products.find((x) => x.stock > 0 && x.storeId !== p.storeId);
     assert.ok(q);
     await customer("/cart", "PUT", { productId: p.id, quantity: 1 });
     await customer("/cart", "PUT", { productId: q.id, quantity: 1 });
     let payload = {
       address: "Integration test address",
+      country: "PS",
       requestKey: crypto.randomUUID(),
     };
     let purchase = await customer("/checkout", "POST", payload);
@@ -50,6 +51,9 @@ test(
       (o) => o.purchaseId === purchase.data.id,
     );
     assert.equal(orders.length, 2);
+
+    assert.ok(orders.every((o) => /^S\d{3}-\d{8}$/.test(o.orderNumber)));
+    assert.equal(purchase.data.orders.length, 2);
     let ma = (await a("/merchant")).data,
       mb = (await b("/merchant")).data;
     assert.ok(ma.orders.every((o) => o.storeId === ma.store.id));

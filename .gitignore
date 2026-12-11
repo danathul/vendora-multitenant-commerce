@@ -6,6 +6,7 @@ dist/
 *.log
 *.zip
 *.sql
+!sql/*.sql
 *.dump
 coverage/
 .DS_Store
