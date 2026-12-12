@@ -1,0 +1,32 @@
+{
+  "samples": [
+    {
+      "ms": 2530.6377000015345,
+      "returned": 5,
+      "plan": [
+        [
+          "-> Sort: `events`.occurred_at  (cost=891804 rows=8.75e+6) (actual time=2846..2846 rows=5 loops=1)\n    -> Filter: (`events`.session_id = '2537fd4b3abd999d6c541d5730d5908c')  (cost=891804 rows=8.75e+6) (actual time=698..2846 rows=5 loops=1)\n        -> Table scan on events  (cost=891804 rows=8.75e+6) (actual time=0.543..2357 rows=8.8e+6 loops=1)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 2316.617500000575,
+      "returned": 5,
+      "plan": [
+        [
+          "-> Sort: `events`.occurred_at  (cost=888858 rows=8.75e+6) (actual time=2604..2604 rows=5 loops=1)\n    -> Filter: (`events`.session_id = '2537fd4b3abd999d6c541d5730d5908c')  (cost=888858 rows=8.75e+6) (actual time=562..2604 rows=5 loops=1)\n        -> Table scan on events  (cost=888858 rows=8.75e+6) (actual time=0.159..2116 rows=8.8e+6 loops=1)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 2325.0659000004816,
+      "returned": 5,
+      "plan": [
+        [
+          "-> Sort: `events`.occurred_at  (cost=888858 rows=8.75e+6) (actual time=2605..2605 rows=5 loops=1)\n    -> Filter: (`events`.session_id = '2537fd4b3abd999d6c541d5730d5908c')  (cost=888858 rows=8.75e+6) (actual time=562..2605 rows=5 loops=1)\n        -> Table scan on events  (cost=888858 rows=8.75e+6) (actual time=0.157..2117 rows=8.8e+6 loops=1)\n"
+        ]
+      ]
+    }
+  ],
+  "median_ms": 2325.0659000004816
+}

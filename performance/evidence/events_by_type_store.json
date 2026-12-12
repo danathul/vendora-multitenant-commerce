@@ -1,0 +1,32 @@
+{
+  "samples": [
+    {
+      "ms": 2001.9216000000597,
+      "returned": 7,
+      "plan": [
+        [
+          "-> Table scan on <temporary>  (actual time=2282..2282 rows=7 loops=1)\n    -> Aggregate using temporary table  (actual time=2282..2282 rows=7 loops=1)\n        -> Filter: ((`events`.store_id = 30) and (`events`.occurred_at >= <cache>(('2026-09-13 00:00:00' - interval 1 day))))  (cost=888858 rows=291711) (actual time=2277..2282 rows=150 loops=1)\n            -> Table scan on events  (cost=888858 rows=8.75e+6) (actual time=0.146..1893 rows=8.8e+6 loops=1)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 2006.9457999998122,
+      "returned": 7,
+      "plan": [
+        [
+          "-> Table scan on <temporary>  (actual time=2281..2281 rows=7 loops=1)\n    -> Aggregate using temporary table  (actual time=2281..2281 rows=7 loops=1)\n        -> Filter: ((`events`.store_id = 30) and (`events`.occurred_at >= <cache>(('2026-09-13 00:00:00' - interval 1 day))))  (cost=888858 rows=291711) (actual time=2277..2281 rows=150 loops=1)\n            -> Table scan on events  (cost=888858 rows=8.75e+6) (actual time=0.144..1892 rows=8.8e+6 loops=1)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 1997.1897000032186,
+      "returned": 7,
+      "plan": [
+        [
+          "-> Table scan on <temporary>  (actual time=2280..2280 rows=7 loops=1)\n    -> Aggregate using temporary table  (actual time=2280..2280 rows=7 loops=1)\n        -> Filter: ((`events`.store_id = 30) and (`events`.occurred_at >= <cache>(('2026-09-13 00:00:00' - interval 1 day))))  (cost=888858 rows=291711) (actual time=2276..2280 rows=150 loops=1)\n            -> Table scan on events  (cost=888858 rows=8.75e+6) (actual time=0.16..1890 rows=8.8e+6 loops=1)\n"
+        ]
+      ]
+    }
+  ],
+  "median_ms": 2001.9216000000597
+}

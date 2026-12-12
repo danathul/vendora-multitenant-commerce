@@ -1,0 +1,32 @@
+{
+  "samples": [
+    {
+      "ms": 85.66670000072918,
+      "returned": 50,
+      "plan": [
+        [
+          "-> Limit: 50 row(s)  (cost=3944 rows=50) (actual time=15.6..15.6 rows=50 loops=1)\n    -> Sort: orders.created_at DESC, limit input to 50 row(s) per chunk  (cost=3944 rows=15482) (actual time=15.6..15.6 rows=50 loops=1)\n        -> Filter: ((orders.`status` = 'paid') and (orders.created_at >= <cache>(('2026-09-13 00:00:00' - interval 48 day))))  (cost=3944 rows=15482) (actual time=14.2..15.6 rows=102 loops=1)\n            -> Index lookup on orders using fk_orders_store (store_id=30)  (cost=3944 rows=15482) (actual time=0.567..15 rows=8669 loops=1)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 87.47480000238284,
+      "returned": 50,
+      "plan": [
+        [
+          "-> Limit: 50 row(s)  (cost=3944 rows=50) (actual time=15.3..15.3 rows=50 loops=1)\n    -> Sort: orders.created_at DESC, limit input to 50 row(s) per chunk  (cost=3944 rows=15482) (actual time=15.3..15.3 rows=50 loops=1)\n        -> Filter: ((orders.`status` = 'paid') and (orders.created_at >= <cache>(('2026-09-13 00:00:00' - interval 48 day))))  (cost=3944 rows=15482) (actual time=13.9..15.2 rows=102 loops=1)\n            -> Index lookup on orders using fk_orders_store (store_id=30)  (cost=3944 rows=15482) (actual time=0.559..14.6 rows=8669 loops=1)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 85.2271000003384,
+      "returned": 50,
+      "plan": [
+        [
+          "-> Limit: 50 row(s)  (cost=3944 rows=50) (actual time=15.6..15.6 rows=50 loops=1)\n    -> Sort: orders.created_at DESC, limit input to 50 row(s) per chunk  (cost=3944 rows=15482) (actual time=15.6..15.6 rows=50 loops=1)\n        -> Filter: ((orders.`status` = 'paid') and (orders.created_at >= <cache>(('2026-09-13 00:00:00' - interval 48 day))))  (cost=3944 rows=15482) (actual time=14.2..15.5 rows=102 loops=1)\n            -> Index lookup on orders using fk_orders_store (store_id=30)  (cost=3944 rows=15482) (actual time=0.556..14.9 rows=8669 loops=1)\n"
+        ]
+      ]
+    }
+  ],
+  "median_ms": 85.66670000072918
+}

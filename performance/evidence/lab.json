@@ -1,0 +1,438 @@
+{
+  "orders": 27716.136,
+  "payments": 10603.02,
+  "products": 674.24,
+  "order_items": 37259.428,
+  "events": 90964.738,
+  "customers": 4909.108,
+  "stores": 89.463,
+  "ix_dana_number": 26503.648,
+  "order_by_number": {
+    "times": [
+      72.783,
+      72.679,
+      76.068
+    ],
+    "median": 72.783,
+    "returned": 1,
+    "plan": [
+      [
+        "-> Index lookup on orders using ix_dana_number (order_number='S138-00000229')  (cost=0.35 rows=1) (actual time=0.0225..0.0242 rows=1 loops=1)\n"
+      ]
+    ]
+  },
+  "ix_dana_session": 208851.896,
+  "events_for_session": {
+    "times": [
+      96.465,
+      71.05,
+      70.502
+    ],
+    "median": 71.05,
+    "returned": 5,
+    "plan": [
+      [
+        "-> Index lookup on events using ix_dana_session (session_id='2537fd4b3abd999d6c541d5730d5908c'), with index condition: (`events`.session_id = '2537fd4b3abd999d6c541d5730d5908c')  (cost=4.26 rows=5) (actual time=0.0481..0.0505 rows=5 loops=1)\n"
+      ]
+    ]
+  },
+  "ix_dana_store": 155019.028,
+  "events_by_type_store": {
+    "times": [
+      76.736,
+      70.208,
+      70.681
+    ],
+    "median": 70.681,
+    "returned": 7,
+    "plan": [
+      [
+        "-> Table scan on <temporary>  (actual time=0.208..0.209 rows=7 loops=1)\n    -> Aggregate using temporary table  (actual time=0.207..0.207 rows=7 loops=1)\n        -> Filter: ((`events`.store_id = 30) and (`events`.occurred_at >= <cache>(('2026-09-13 00:00:00' - interval 1 day))))  (cost=33.7 rows=150) (actual time=0.0253..0.0891 rows=150 loops=1)\n            -> Covering index range scan on events using ix_dana_store over (store_id = 30 AND '2026-09-12 00:00:00.000' <= occurred_at)  (cost=33.7 rows=150) (actual time=0.0227..0.0689 rows=150 loops=1)\n"
+      ]
+    ]
+  },
+  "abandoned_checkouts": {
+    "times": [
+      75.965,
+      71.667,
+      72.47
+    ],
+    "median": 72.47,
+    "returned": 1,
+    "plan": [
+      [
+        "-> Aggregate: count(0)  (cost=73.6 rows=1) (actual time=0.328..0.328 rows=1 loops=1)\n    -> Nested loop antijoin  (cost=64.9 rows=86.6) (actual time=0.159..0.324 rows=1 loops=1)\n        -> Filter: ((e.event_type = 'checkout_started') and (e.store_id = 30) and (e.occurred_at >= <cache>(('2026-09-13 00:00:00' - interval 1 day))))  (cost=33.7 rows=21.4) (actual time=0.0274..0.0899 rows=20 loops=1)\n            -> Covering index range scan on e using ix_dana_store over (store_id = 30 AND '2026-09-12 00:00:00.000' <= occurred_at AND 'checkout_started' <= event_type)  (cost=33.7 rows=150) (actual time=0.019..0.0692 rows=150 loops=1)\n        -> Filter: (x.event_type = 'order_placed')  (cost=4.33 rows=4.04) (actual time=0.0115..0.0115 rows=0.95 loops=20)\n            -> Covering index lookup on x using ix_dana_session (session_id=e.session_id)  (cost=4.33 rows=4.04) (actual time=0.0104..0.011 rows=4.95 loops=20)\n"
+      ]
+    ]
+  },
+  "ix_dana_product": 133571.945,
+  "product_view_funnel": {
+    "times": [
+      70.902,
+      69.381,
+      70.427
+    ],
+    "median": 70.427,
+    "returned": 1,
+    "plan": [
+      [
+        "-> Aggregate: count(distinct `events`.session_id)  (cost=20.8 rows=1) (actual time=0.0897..0.0898 rows=1 loops=1)\n    -> Filter: (`events`.event_type = 'product_view')  (cost=11.7 rows=91) (actual time=0.0181..0.0515 rows=91 loops=1)\n        -> Covering index lookup on events using ix_dana_product (product_id=10477, event_type='product_view')  (cost=11.7 rows=91) (actual time=0.0164..0.037 rows=91 loops=1)\n"
+      ]
+    ]
+  },
+  "ix_dana_refund": 14016.269,
+  "refunds_report": {
+    "times": [
+      192.995,
+      88.147,
+      87.077
+    ],
+    "median": 88.147,
+    "returned": 20,
+    "plan": [
+      [
+        "-> Limit: 20 row(s)  (actual time=10.6..10.6 rows=20 loops=1)\n    -> Sort: refunded DESC, limit input to 20 row(s) per chunk  (actual time=10.6..10.6 rows=20 loops=1)\n        -> Table scan on <temporary>  (actual time=10.6..10.6 rows=189 loops=1)\n            -> Aggregate using temporary table  (actual time=10.6..10.6 rows=189 loops=1)\n                -> Nested loop inner join  (cost=4949 rows=4085) (actual time=0.178..9.03 rows=4085 loops=1)\n                    -> Filter: ((p.`status` = 'refunded') and (p.created_at >= <cache>(('2026-09-13 00:00:00' - interval 70 day))))  (cost=832 rows=4085) (actual time=0.162..2.29 rows=4085 loops=1)\n                        -> Covering index range scan on p using ix_dana_refund over (status = 'refunded' AND '2026-07-05 00:00:00' <= created_at)  (cost=832 rows=4085) (actual time=0.159..1.38 rows=4085 loops=1)\n                    -> Single-row index lookup on o using PRIMARY (id=p.order_id)  (cost=0.908 rows=1) (actual time=0.00151..0.00153 rows=1 loops=4085)\n"
+      ]
+    ]
+  },
+  "ix_dana_recent": 12103.812,
+  "recent_orders_store": {
+    "times": [
+      71.854,
+      70.882,
+      72.834
+    ],
+    "median": 71.854,
+    "returned": 20,
+    "plan": [
+      [
+        "-> Limit: 20 row(s)  (cost=5702 rows=20) (actual time=0.785..0.79 rows=20 loops=1)\n    -> Index lookup on orders using ix_dana_recent (store_id=30) (reverse)  (cost=5702 rows=16290) (actual time=0.784..0.788 rows=20 loops=1)\n"
+      ]
+    ]
+  },
+  "store_dashboard_kpis": {
+    "times": [
+      71.652,
+      70.941,
+      71.372
+    ],
+    "median": 71.372,
+    "returned": 1,
+    "plan": [
+      [
+        "-> Aggregate: count(0), sum(orders.total), avg(orders.total)  (cost=6.76 rows=1) (actual time=0.0352..0.0353 rows=1 loops=1)\n    -> Filter: ((orders.store_id = 30) and (orders.created_at >= <cache>(('2026-09-13 00:00:00' - interval 1 day))))  (cost=4.86 rows=19) (actual time=0.0196..0.0287 rows=19 loops=1)\n        -> Covering index range scan on orders using ix_dana_recent over (store_id = 30 AND '2026-09-12 00:00:00' <= created_at)  (cost=4.86 rows=19) (actual time=0.0171..0.0243 rows=19 loops=1)\n"
+      ]
+    ]
+  },
+  "top_products_store": {
+    "times": [
+      98.67,
+      74.317,
+      73.689
+    ],
+    "median": 74.317,
+    "returned": 10,
+    "plan": [
+      [
+        "-> Limit: 10 row(s)  (actual time=2.13..2.13 rows=10 loops=1)\n    -> Sort: qty DESC, limit input to 10 row(s) per chunk  (actual time=2.13..2.13 rows=10 loops=1)\n        -> Table scan on <temporary>  (actual time=2.08..2.09 rows=74 loops=1)\n            -> Aggregate using temporary table  (actual time=2.08..2.08 rows=74 loops=1)\n                -> Nested loop inner join  (cost=613 rows=272) (actual time=0.0447..1.83 rows=266 loops=1)\n                    -> Nested loop inner join  (cost=322 rows=272) (actual time=0.0386..1.52 rows=266 loops=1)\n                        -> Filter: ((o.store_id = 30) and (o.created_at >= <cache>(('2026-09-13 00:00:00' - interval 7 day))))  (cost=24.1 rows=114) (actual time=0.0198..0.0789 rows=114 loops=1)\n                            -> Covering index range scan on o using ix_dana_recent over (store_id = 30 AND '2026-09-06 00:00:00' <= created_at)  (cost=24.1 rows=114) (actual time=0.0178..0.0558 rows=114 loops=1)\n                        -> Index lookup on oi using fk_items_order (order_id=o.id)  (cost=2.38 rows=2.39) (actual time=0.0116..0.0125 rows=2.33 loops=114)\n                    -> Single-row index lookup on p using PRIMARY (id=oi.product_id)  (cost=0.97 rows=1) (actual time=981e-6..0.001 rows=1 loops=266)\n"
+      ]
+    ]
+  },
+  "ix_dana_status": 11102.303,
+  "store_orders_by_status": {
+    "times": [
+      71.865,
+      73.104,
+      73.809
+    ],
+    "median": 73.104,
+    "returned": 50,
+    "plan": [
+      [
+        "-> Limit: 50 row(s)  (cost=46.2 rows=50) (actual time=0.101..0.257 rows=50 loops=1)\n    -> Index range scan on orders using ix_dana_status over (store_id = 30 AND status = 'paid' AND '2026-07-27 00:00:00' <= created_at) (reverse), with index condition: ((orders.`status` = 'paid') and (orders.store_id = 30) and (orders.created_at >= <cache>(('2026-09-13 00:00:00' - interval 48 day))))  (cost=46.2 rows=102) (actual time=0.0999..0.254 rows=50 loops=1)\n"
+      ]
+    ]
+  },
+  "ix_dana_city": 14917.206,
+  "order_search_by_city": {
+    "times": [
+      71.169,
+      71.3,
+      71.771
+    ],
+    "median": 71.3,
+    "returned": 12,
+    "plan": [
+      [
+        "-> Limit: 50 row(s)  (cost=4.2 rows=12) (actual time=0.0663..0.11 rows=12 loops=1)\n    -> Index lookup on orders using ix_dana_city (store_id=30, shipping_city='South Rose') (reverse)  (cost=4.2 rows=12) (actual time=0.0654..0.108 rows=12 loops=1)\n"
+      ]
+    ]
+  },
+  "ix_dana_daily": 10141.165,
+  "daily_revenue_platform": {
+    "times": [
+      113.775,
+      111.431,
+      111.903
+    ],
+    "median": 111.903,
+    "returned": 27,
+    "plan": [
+      [
+        "-> Sort: d  (actual time=44.7..44.7 rows=27 loops=1)\n    -> Table scan on <temporary>  (actual time=44.7..44.7 rows=27 loops=1)\n        -> Aggregate using temporary table  (actual time=44.7..44.7 rows=27 loops=1)\n            -> Filter: ((orders.created_at >= <cache>(('2026-09-13 00:00:00' - interval 27 day))) and (orders.`status` in ('paid','fulfilled','shipped','delivered')))  (cost=23038 rows=56898) (actual time=0.0845..27.1 rows=49968 loops=1)\n                -> Covering index range scan on orders using ix_dana_daily over ('2026-08-17 00:00:00' <= created_at AND 'paid' <= status)  (cost=23038 rows=113796) (actual time=0.082..12.1 rows=56227 loops=1)\n"
+      ]
+    ]
+  },
+  "invisible": {
+    "times": [
+      398.241,
+      439.888,
+      405.229
+    ],
+    "median": 405.229,
+    "returned": 1,
+    "plan": [
+      [
+        "-> Filter: (orders.order_number = 'S138-00000229')  (cost=121386 rows=1) (actual time=70.3..372 rows=1 loops=1)\n    -> Table scan on orders  (cost=121386 rows=1.19e+6) (actual time=0.0964..306 rows=1.2e+6 loops=1)\n"
+      ]
+    ]
+  },
+  "write_0_0": 344.044,
+  "write_0_1": 431.747,
+  "write_0_2": 587.793,
+  "write_0_3": 666.37,
+  "write_1_3": 660.592,
+  "write_1_2": 531.382,
+  "write_1_1": 486.543,
+  "write_1_0": 250.458,
+  "write_2_0": 275.49,
+  "write_2_1": 500.035,
+  "write_2_2": 532.08,
+  "write_2_3": 629.817,
+  "partitioned": [
+    [
+      8800095,
+      8800095
+    ]
+  ],
+  "events_dates": {
+    "all_parts": null,
+    "week_parts": null,
+    "samples": [
+      [
+        2103.494,
+        [
+          [
+            "add_to_cart",
+            2006
+          ],
+          [
+            "checkout_started",
+            1823
+          ],
+          [
+            "order_placed",
+            1687
+          ],
+          [
+            "page_view",
+            1913
+          ],
+          [
+            "product_view",
+            4644
+          ],
+          [
+            "remove_from_cart",
+            78
+          ],
+          [
+            "search",
+            481
+          ]
+        ]
+      ],
+      [
+        1847.972,
+        [
+          [
+            "add_to_cart",
+            2006
+          ],
+          [
+            "checkout_started",
+            1823
+          ],
+          [
+            "order_placed",
+            1687
+          ],
+          [
+            "page_view",
+            1913
+          ],
+          [
+            "product_view",
+            4644
+          ],
+          [
+            "remove_from_cart",
+            78
+          ],
+          [
+            "search",
+            481
+          ]
+        ]
+      ],
+      [
+        1837.421,
+        [
+          [
+            "add_to_cart",
+            2006
+          ],
+          [
+            "checkout_started",
+            1823
+          ],
+          [
+            "order_placed",
+            1687
+          ],
+          [
+            "page_view",
+            1913
+          ],
+          [
+            "product_view",
+            4644
+          ],
+          [
+            "remove_from_cart",
+            78
+          ],
+          [
+            "search",
+            481
+          ]
+        ]
+      ]
+    ],
+    "plan": [
+      [
+        "-> Sort: events_dates.event_type  (actual time=2136..2136 rows=7 loops=1)\n    -> Table scan on <temporary>  (actual time=2136..2136 rows=7 loops=1)\n        -> Aggregate using temporary table  (actual time=2136..2136 rows=7 loops=1)\n            -> Filter: ((events_dates.store_id = 1) and (events_dates.occurred_at >= TIMESTAMP'2026-09-06 00:00:00') and (events_dates.occurred_at < TIMESTAMP'2026-09-13 00:00:00'))  (cost=863516 rows=95131) (actual time=2104..2132 rows=12632 loops=1)\n                -> Table scan on events_dates  (cost=863516 rows=8.56e+6) (actual time=0.17..1721 rows=8.8e+6 loops=1)\n"
+      ]
+    ]
+  },
+  "events_month": {
+    "all_parts": "old_rows,july,august,september,rest",
+    "week_parts": "september",
+    "samples": [
+      [
+        158.557,
+        [
+          [
+            "add_to_cart",
+            2006
+          ],
+          [
+            "checkout_started",
+            1823
+          ],
+          [
+            "order_placed",
+            1687
+          ],
+          [
+            "page_view",
+            1913
+          ],
+          [
+            "product_view",
+            4644
+          ],
+          [
+            "remove_from_cart",
+            78
+          ],
+          [
+            "search",
+            481
+          ]
+        ]
+      ],
+      [
+        118.959,
+        [
+          [
+            "add_to_cart",
+            2006
+          ],
+          [
+            "checkout_started",
+            1823
+          ],
+          [
+            "order_placed",
+            1687
+          ],
+          [
+            "page_view",
+            1913
+          ],
+          [
+            "product_view",
+            4644
+          ],
+          [
+            "remove_from_cart",
+            78
+          ],
+          [
+            "search",
+            481
+          ]
+        ]
+      ],
+      [
+        120.501,
+        [
+          [
+            "add_to_cart",
+            2006
+          ],
+          [
+            "checkout_started",
+            1823
+          ],
+          [
+            "order_placed",
+            1687
+          ],
+          [
+            "page_view",
+            1913
+          ],
+          [
+            "product_view",
+            4644
+          ],
+          [
+            "remove_from_cart",
+            78
+          ],
+          [
+            "search",
+            481
+          ]
+        ]
+      ]
+    ],
+    "plan": [
+      [
+        "-> Sort: events_month.event_type  (actual time=63.4..63.4 rows=7 loops=1)\n    -> Table scan on <temporary>  (actual time=63.3..63.3 rows=7 loops=1)\n        -> Aggregate using temporary table  (actual time=63.3..63.3 rows=7 loops=1)\n            -> Filter: ((events_month.store_id = 1) and (events_month.occurred_at >= TIMESTAMP'2026-09-06 00:00:00') and (events_month.occurred_at < TIMESTAMP'2026-09-13 00:00:00'))  (cost=18092 rows=1991) (actual time=20.4..58.9 rows=12632 loops=1)\n                -> Table scan on events_month  (cost=18092 rows=179237) (actual time=0.146..40.2 rows=184262 loops=1)\n"
+      ]
+    ]
+  }
+}

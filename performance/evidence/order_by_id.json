@@ -1,0 +1,32 @@
+{
+  "samples": [
+    {
+      "ms": 70.0762999986182,
+      "returned": 1,
+      "plan": [
+        [
+          "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=64e-6..118e-6 rows=1 loops=1)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 70.97110000177054,
+      "returned": 1,
+      "plan": [
+        [
+          "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=53e-6..98e-6 rows=1 loops=1)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 69.49969999914174,
+      "returned": 1,
+      "plan": [
+        [
+          "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=67e-6..129e-6 rows=1 loops=1)\n"
+        ]
+      ]
+    }
+  ],
+  "median_ms": 70.0762999986182
+}

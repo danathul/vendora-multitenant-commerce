@@ -1,0 +1,32 @@
+{
+  "samples": [
+    {
+      "ms": 431.26439999832655,
+      "returned": 20,
+      "plan": [
+        [
+          "-> Limit: 20 row(s)  (actual time=368..368 rows=20 loops=1)\n    -> Sort: refunded DESC, limit input to 20 row(s) per chunk  (actual time=368..368 rows=20 loops=1)\n        -> Table scan on <temporary>  (actual time=368..368 rows=189 loops=1)\n            -> Aggregate using temporary table  (actual time=368..368 rows=189 loops=1)\n                -> Nested loop inner join  (cost=155120 rows=99083) (actual time=358..367 rows=4085 loops=1)\n                    -> Filter: ((p.`status` = 'refunded') and (p.created_at >= <cache>(('2026-09-13 00:00:00' - interval 70 day))))  (cost=120441 rows=99083) (actual time=358..360 rows=4085 loops=1)\n                        -> Table scan on p  (cost=120441 rows=1.19e+6) (actual time=0.162..288 rows=1.2e+6 loops=1)\n                    -> Single-row index lookup on o using PRIMARY (id=p.order_id)  (cost=0.25 rows=1) (actual time=0.00146..0.00148 rows=1 loops=4085)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 384.35329999992973,
+      "returned": 20,
+      "plan": [
+        [
+          "-> Limit: 20 row(s)  (actual time=366..366 rows=20 loops=1)\n    -> Sort: refunded DESC, limit input to 20 row(s) per chunk  (actual time=366..366 rows=20 loops=1)\n        -> Table scan on <temporary>  (actual time=366..366 rows=189 loops=1)\n            -> Aggregate using temporary table  (actual time=366..366 rows=189 loops=1)\n                -> Nested loop inner join  (cost=155120 rows=99083) (actual time=356..364 rows=4085 loops=1)\n                    -> Filter: ((p.`status` = 'refunded') and (p.created_at >= <cache>(('2026-09-13 00:00:00' - interval 70 day))))  (cost=120441 rows=99083) (actual time=356..358 rows=4085 loops=1)\n                        -> Table scan on p  (cost=120441 rows=1.19e+6) (actual time=0.166..289 rows=1.2e+6 loops=1)\n                    -> Single-row index lookup on o using PRIMARY (id=p.order_id)  (cost=0.25 rows=1) (actual time=0.00145..0.00147 rows=1 loops=4085)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 386.3283000027877,
+      "returned": 20,
+      "plan": [
+        [
+          "-> Limit: 20 row(s)  (actual time=365..365 rows=20 loops=1)\n    -> Sort: refunded DESC, limit input to 20 row(s) per chunk  (actual time=365..365 rows=20 loops=1)\n        -> Table scan on <temporary>  (actual time=365..365 rows=189 loops=1)\n            -> Aggregate using temporary table  (actual time=365..365 rows=189 loops=1)\n                -> Nested loop inner join  (cost=155120 rows=99083) (actual time=354..363 rows=4085 loops=1)\n                    -> Filter: ((p.`status` = 'refunded') and (p.created_at >= <cache>(('2026-09-13 00:00:00' - interval 70 day))))  (cost=120441 rows=99083) (actual time=354..356 rows=4085 loops=1)\n                        -> Table scan on p  (cost=120441 rows=1.19e+6) (actual time=0.124..288 rows=1.2e+6 loops=1)\n                    -> Single-row index lookup on o using PRIMARY (id=p.order_id)  (cost=0.25 rows=1) (actual time=0.00148..0.0015 rows=1 loops=4085)\n"
+        ]
+      ]
+    }
+  ],
+  "median_ms": 386.3283000027877
+}

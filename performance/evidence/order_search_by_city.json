@@ -1,0 +1,32 @@
+{
+  "samples": [
+    {
+      "ms": 84.08280000003288,
+      "returned": 12,
+      "plan": [
+        [
+          "-> Limit: 50 row(s)  (cost=4025 rows=50) (actual time=14.9..14.9 rows=12 loops=1)\n    -> Sort: orders.created_at DESC, limit input to 50 row(s) per chunk  (cost=4025 rows=15482) (actual time=14.9..14.9 rows=12 loops=1)\n        -> Filter: (orders.shipping_city = 'South Rose')  (cost=4025 rows=15482) (actual time=0.588..14.9 rows=12 loops=1)\n            -> Index lookup on orders using fk_orders_store (store_id=30)  (cost=4025 rows=15482) (actual time=0.544..14.4 rows=8669 loops=1)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 84.51880000211531,
+      "returned": 12,
+      "plan": [
+        [
+          "-> Limit: 50 row(s)  (cost=4025 rows=50) (actual time=14.9..14.9 rows=12 loops=1)\n    -> Sort: orders.created_at DESC, limit input to 50 row(s) per chunk  (cost=4025 rows=15482) (actual time=14.9..14.9 rows=12 loops=1)\n        -> Filter: (orders.shipping_city = 'South Rose')  (cost=4025 rows=15482) (actual time=0.545..14.8 rows=12 loops=1)\n            -> Index lookup on orders using fk_orders_store (store_id=30)  (cost=4025 rows=15482) (actual time=0.501..14.4 rows=8669 loops=1)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 84.27649999794085,
+      "returned": 12,
+      "plan": [
+        [
+          "-> Limit: 50 row(s)  (cost=4025 rows=50) (actual time=14.9..14.9 rows=12 loops=1)\n    -> Sort: orders.created_at DESC, limit input to 50 row(s) per chunk  (cost=4025 rows=15482) (actual time=14.9..14.9 rows=12 loops=1)\n        -> Filter: (orders.shipping_city = 'South Rose')  (cost=4025 rows=15482) (actual time=0.57..14.9 rows=12 loops=1)\n            -> Index lookup on orders using fk_orders_store (store_id=30)  (cost=4025 rows=15482) (actual time=0.526..14.4 rows=8669 loops=1)\n"
+        ]
+      ]
+    }
+  ],
+  "median_ms": 84.27649999794085
+}

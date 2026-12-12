@@ -1,0 +1,32 @@
+{
+  "samples": [
+    {
+      "ms": 69.67570000051637,
+      "returned": 1,
+      "plan": [
+        [
+          "-> Limit: 20 row(s)  (cost=0.359 rows=1) (actual time=0.0317..0.0318 rows=1 loops=1)\n    -> Sort: orders.created_at DESC, limit input to 20 row(s) per chunk  (cost=0.359 rows=1) (actual time=0.0311..0.0312 rows=1 loops=1)\n        -> Index lookup on orders using fk_orders_customer (customer_id=58370)  (cost=0.359 rows=1) (actual time=0.0199..0.0214 rows=1 loops=1)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 70.51399999909336,
+      "returned": 1,
+      "plan": [
+        [
+          "-> Limit: 20 row(s)  (cost=0.359 rows=1) (actual time=0.0334..0.0336 rows=1 loops=1)\n    -> Sort: orders.created_at DESC, limit input to 20 row(s) per chunk  (cost=0.359 rows=1) (actual time=0.0328..0.0328 rows=1 loops=1)\n        -> Index lookup on orders using fk_orders_customer (customer_id=58370)  (cost=0.359 rows=1) (actual time=0.0208..0.0224 rows=1 loops=1)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 70.04560000132187,
+      "returned": 1,
+      "plan": [
+        [
+          "-> Limit: 20 row(s)  (cost=0.359 rows=1) (actual time=0.0312..0.0314 rows=1 loops=1)\n    -> Sort: orders.created_at DESC, limit input to 20 row(s) per chunk  (cost=0.359 rows=1) (actual time=0.0305..0.0306 rows=1 loops=1)\n        -> Index lookup on orders using fk_orders_customer (customer_id=58370)  (cost=0.359 rows=1) (actual time=0.0198..0.0213 rows=1 loops=1)\n"
+        ]
+      ]
+    }
+  ],
+  "median_ms": 70.04560000132187
+}

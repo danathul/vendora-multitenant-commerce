@@ -1,0 +1,32 @@
+{
+  "samples": [
+    {
+      "ms": 367.13179999787826,
+      "returned": 27,
+      "plan": [
+        [
+          "-> Sort: d  (actual time=347..347 rows=27 loops=1)\n    -> Table scan on <temporary>  (actual time=347..347 rows=27 loops=1)\n        -> Aggregate using temporary table  (actual time=347..347 rows=27 loops=1)\n            -> Filter: ((orders.created_at >= <cache>(('2026-09-13 00:00:00' - interval 27 day))) and (orders.`status` in ('paid','fulfilled','shipped','delivered')))  (cost=121431 rows=198613) (actual time=301..330 rows=49968 loops=1)\n                -> Table scan on orders  (cost=121431 rows=1.19e+6) (actual time=0.0923..256 rows=1.2e+6 loops=1)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 362.36749999807216,
+      "returned": 27,
+      "plan": [
+        [
+          "-> Sort: d  (actual time=346..346 rows=27 loops=1)\n    -> Table scan on <temporary>  (actual time=346..346 rows=27 loops=1)\n        -> Aggregate using temporary table  (actual time=346..346 rows=27 loops=1)\n            -> Filter: ((orders.created_at >= <cache>(('2026-09-13 00:00:00' - interval 27 day))) and (orders.`status` in ('paid','fulfilled','shipped','delivered')))  (cost=121431 rows=198613) (actual time=299..328 rows=49968 loops=1)\n                -> Table scan on orders  (cost=121431 rows=1.19e+6) (actual time=0.0843..255 rows=1.2e+6 loops=1)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 366.4667000011832,
+      "returned": 27,
+      "plan": [
+        [
+          "-> Sort: d  (actual time=346..346 rows=27 loops=1)\n    -> Table scan on <temporary>  (actual time=346..346 rows=27 loops=1)\n        -> Aggregate using temporary table  (actual time=346..346 rows=27 loops=1)\n            -> Filter: ((orders.created_at >= <cache>(('2026-09-13 00:00:00' - interval 27 day))) and (orders.`status` in ('paid','fulfilled','shipped','delivered')))  (cost=121431 rows=198613) (actual time=300..329 rows=49968 loops=1)\n                -> Table scan on orders  (cost=121431 rows=1.19e+6) (actual time=0.328..255 rows=1.2e+6 loops=1)\n"
+        ]
+      ]
+    }
+  ],
+  "median_ms": 366.4667000011832
+}

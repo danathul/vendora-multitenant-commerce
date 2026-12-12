@@ -1,0 +1,32 @@
+{
+  "samples": [
+    {
+      "ms": 9776.388999998744,
+      "returned": 1,
+      "plan": [
+        [
+          "-> Aggregate: count(0)  (cost=72.9e+9 rows=1) (actual time=10874..10874 rows=1 loops=1)\n    -> Nested loop antijoin  (cost=36.5e+9 rows=365e+9) (actual time=10871..10874 rows=1 loops=1)\n        -> Filter: ((e.event_type = 'checkout_started') and (e.store_id = 30) and (e.occurred_at >= <cache>(('2026-09-13 00:00:00' - interval 1 day))))  (cost=892638 rows=41673) (actual time=3207..3212 rows=20 loops=1)\n            -> Table scan on e  (cost=892638 rows=8.75e+6) (actual time=0.178..2412 rows=8.8e+6 loops=1)\n        -> Single-row index lookup on <subquery2> using <auto_distinct_key> (session_id=e.session_id)  (cost=1.77e+6..1.77e+6 rows=1) (actual time=383..383 rows=0.95 loops=20)\n            -> Materialize with deduplication  (cost=1.77e+6..1.77e+6 rows=8.75e+6) (actual time=7662..7662 rows=1.2e+6 loops=1)\n                -> Filter: (x.session_id is not null)  (cost=892638 rows=8.75e+6) (actual time=0.182..2528 rows=1.2e+6 loops=1)\n                    -> Filter: (x.event_type = 'order_placed')  (cost=892638 rows=8.75e+6) (actual time=0.181..2466 rows=1.2e+6 loops=1)\n                        -> Table scan on x  (cost=892638 rows=8.75e+6) (actual time=0.178..1842 rows=8.8e+6 loops=1)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 9984.830900000816,
+      "returned": 1,
+      "plan": [
+        [
+          "-> Aggregate: count(0)  (cost=72.9e+9 rows=1) (actual time=10893..10893 rows=1 loops=1)\n    -> Nested loop antijoin  (cost=36.5e+9 rows=365e+9) (actual time=10890..10893 rows=1 loops=1)\n        -> Filter: ((e.event_type = 'checkout_started') and (e.store_id = 30) and (e.occurred_at >= <cache>(('2026-09-13 00:00:00' - interval 1 day))))  (cost=892759 rows=41673) (actual time=3110..3116 rows=20 loops=1)\n            -> Table scan on e  (cost=892759 rows=8.75e+6) (actual time=0.223..2350 rows=8.8e+6 loops=1)\n        -> Single-row index lookup on <subquery2> using <auto_distinct_key> (session_id=e.session_id)  (cost=1.77e+6..1.77e+6 rows=1) (actual time=389..389 rows=0.95 loops=20)\n            -> Materialize with deduplication  (cost=1.77e+6..1.77e+6 rows=8.75e+6) (actual time=7777..7777 rows=1.2e+6 loops=1)\n                -> Filter: (x.session_id is not null)  (cost=892759 rows=8.75e+6) (actual time=0.174..2611 rows=1.2e+6 loops=1)\n                    -> Filter: (x.event_type = 'order_placed')  (cost=892759 rows=8.75e+6) (actual time=0.173..2550 rows=1.2e+6 loops=1)\n                        -> Table scan on x  (cost=892759 rows=8.75e+6) (actual time=0.17..1923 rows=8.8e+6 loops=1)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 10012.082699999155,
+      "returned": 1,
+      "plan": [
+        [
+          "-> Aggregate: count(0)  (cost=72.9e+9 rows=1) (actual time=10894..10894 rows=1 loops=1)\n    -> Nested loop antijoin  (cost=36.5e+9 rows=365e+9) (actual time=10891..10894 rows=1 loops=1)\n        -> Filter: ((e.event_type = 'checkout_started') and (e.store_id = 30) and (e.occurred_at >= <cache>(('2026-09-13 00:00:00' - interval 1 day))))  (cost=892762 rows=41673) (actual time=3098..3104 rows=20 loops=1)\n            -> Table scan on e  (cost=892762 rows=8.75e+6) (actual time=0.189..2340 rows=8.8e+6 loops=1)\n        -> Single-row index lookup on <subquery2> using <auto_distinct_key> (session_id=e.session_id)  (cost=1.77e+6..1.77e+6 rows=1) (actual time=390..390 rows=0.95 loops=20)\n            -> Materialize with deduplication  (cost=1.77e+6..1.77e+6 rows=8.75e+6) (actual time=7790..7790 rows=1.2e+6 loops=1)\n                -> Filter: (x.session_id is not null)  (cost=892762 rows=8.75e+6) (actual time=0.178..2597 rows=1.2e+6 loops=1)\n                    -> Filter: (x.event_type = 'order_placed')  (cost=892762 rows=8.75e+6) (actual time=0.177..2535 rows=1.2e+6 loops=1)\n                        -> Table scan on x  (cost=892762 rows=8.75e+6) (actual time=0.174..1903 rows=8.8e+6 loops=1)\n"
+        ]
+      ]
+    }
+  ],
+  "median_ms": 9984.830900000816
+}

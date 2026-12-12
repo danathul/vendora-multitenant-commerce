@@ -1,0 +1,32 @@
+{
+  "samples": [
+    {
+      "ms": 83.29910000247764,
+      "returned": 1,
+      "plan": [
+        [
+          "-> Aggregate: count(0), sum(orders.total), avg(orders.total)  (cost=4903 rows=1) (actual time=14..14 rows=1 loops=1)\n    -> Filter: (orders.created_at >= <cache>(('2026-09-13 00:00:00' - interval 1 day)))  (cost=4387 rows=5160) (actual time=14..14 rows=19 loops=1)\n        -> Index lookup on orders using fk_orders_store (store_id=30)  (cost=4387 rows=15482) (actual time=0.477..13.6 rows=8669 loops=1)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 82.57150000281399,
+      "returned": 1,
+      "plan": [
+        [
+          "-> Aggregate: count(0), sum(orders.total), avg(orders.total)  (cost=4903 rows=1) (actual time=13.8..13.8 rows=1 loops=1)\n    -> Filter: (orders.created_at >= <cache>(('2026-09-13 00:00:00' - interval 1 day)))  (cost=4387 rows=5160) (actual time=13.8..13.8 rows=19 loops=1)\n        -> Index lookup on orders using fk_orders_store (store_id=30)  (cost=4387 rows=15482) (actual time=0.511..13.4 rows=8669 loops=1)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 82.34399999855668,
+      "returned": 1,
+      "plan": [
+        [
+          "-> Aggregate: count(0), sum(orders.total), avg(orders.total)  (cost=4903 rows=1) (actual time=14.2..14.2 rows=1 loops=1)\n    -> Filter: (orders.created_at >= <cache>(('2026-09-13 00:00:00' - interval 1 day)))  (cost=4387 rows=5160) (actual time=14.2..14.2 rows=19 loops=1)\n        -> Index lookup on orders using fk_orders_store (store_id=30)  (cost=4387 rows=15482) (actual time=0.473..13.8 rows=8669 loops=1)\n"
+        ]
+      ]
+    }
+  ],
+  "median_ms": 82.57150000281399
+}
