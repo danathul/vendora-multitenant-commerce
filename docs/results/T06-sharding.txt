@@ -1,0 +1,14 @@
+1. Orders per shard, 4 shards
+  hash: tenant_id % 4            21.3%   32.4%   23.6%   22.7%   busiest shard: 1.30 x the average
+  range: 45 tenants each         74.2%   15.8%    7.0%    3.0%   busiest shard: 2.97 x the average
+  directory: big ones first      25.0%   25.0%   25.0%   25.0%   busiest shard: 1.00 x the average
+2. Two shards and a directory
+  PASS  6 tenants, every order on its shard
+  PASS  platform report: both shards asked, results added (18,526 orders)
+  PASS  new ids from both shards do not collide: [1211739, 1211741, 1211743, 1211740, 1211742, 1211744]
+3. Move a tenant
+  PASS  tenant 89: 3,034 orders copied, count, revenue and checksum are equal
+  the tenant could not write for 0.2 s, the others were not affected
+  PASS  the directory now leads to the new shard, the old one is empty
+
+PASS

@@ -1,0 +1,32 @@
+{
+  "samples": [
+    {
+      "ms": 80.31990000017686,
+      "returned": 1,
+      "plan": [
+        [
+          "-> Nested loop inner join  (cost=2.08 rows=1) (actual time=0.0324..0.0345 rows=1 loops=1)\n    -> Index lookup on oi using fk_items_order (order_id=886276)  (cost=1.1 rows=1) (actual time=0.0218..0.0237 rows=1 loops=1)\n    -> Single-row index lookup on p using PRIMARY (id=oi.product_id)  (cost=0.98 rows=1) (actual time=0.0091..0.00916 rows=1 loops=1)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 70.32080000135466,
+      "returned": 1,
+      "plan": [
+        [
+          "-> Nested loop inner join  (cost=2.08 rows=1) (actual time=0.0293..0.0311 rows=1 loops=1)\n    -> Index lookup on oi using fk_items_order (order_id=886276)  (cost=1.1 rows=1) (actual time=0.0202..0.0218 rows=1 loops=1)\n    -> Single-row index lookup on p using PRIMARY (id=oi.product_id)  (cost=0.98 rows=1) (actual time=0.0078..0.00786 rows=1 loops=1)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 70.79849999718135,
+      "returned": 1,
+      "plan": [
+        [
+          "-> Nested loop inner join  (cost=2.08 rows=1) (actual time=0.0298..0.0316 rows=1 loops=1)\n    -> Index lookup on oi using fk_items_order (order_id=886276)  (cost=1.1 rows=1) (actual time=0.0206..0.0221 rows=1 loops=1)\n    -> Single-row index lookup on p using PRIMARY (id=oi.product_id)  (cost=0.98 rows=1) (actual time=0.00768..0.00773 rows=1 loops=1)\n"
+        ]
+      ]
+    }
+  ],
+  "median_ms": 70.79849999718135
+}

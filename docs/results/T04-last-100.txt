@@ -1,0 +1,8 @@
+MySQL 8.0.46-0ubuntu0.24.04.4: 320 attempts, 8 workers, 100 units
+
+checkout written as             correct   orders  stock  retries  attempts/s
+read, then write back           NO           320     59        0         264
+same, SERIALIZABLE + retry      yes          100      0      589         289
+lock the read (FOR UPDATE)      yes          100      0        0         585
+compare old value + retry       yes          100      0      698         403
+database calculates (the app)   yes          100      0        0         581

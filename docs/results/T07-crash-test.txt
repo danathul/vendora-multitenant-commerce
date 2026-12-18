@@ -1,0 +1,8 @@
+MySQL 8.0.46-0ubuntu0.24.04.4: 8 workers, kill -9 after 3 s, 2 rounds each
+
+flush_log_at_trx_commit   acknowledged  lost  orders/s   uncommitted UPDATE
+1                                17769     0      2962   all 100000 rows undone
+2                                73383     0     12230   all 100000 rows undone
+0                                80341    16     13390   all 100000 rows undone
+
+PASS: level 1 lost nothing and every uncommitted change was undone

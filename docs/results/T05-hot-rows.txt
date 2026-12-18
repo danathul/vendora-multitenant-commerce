@@ -1,0 +1,19 @@
+MySQL 8.0.46-0ubuntu0.24.04.4: 8 workers, 5 s per run
+
+1. Rows shared by many orders
+  app_store_order_seq, store 1: 12.3% of all orders
+  app_store_order_seq, store 2: 5.2% of all orders
+  app_store_order_seq, store 3: 5.0% of all orders
+  products, id 1: in 28374 order lines
+  products, id 510: in 14978 order lines
+  products, id 816: in 14637 order lines
+
+2. Stock row
+  one product, lock taken first, then 5 ms of work       119 tx/s
+  one product, 5 ms of work first, lock taken last       380 tx/s
+  8 different products, lock first                       840 tx/s
+
+3. Order counter of one store (every buyer has a different product)
+  counter taken first, then 5 ms of work                 116 tx/s
+  counter taken last, right before COMMIT                358 tx/s
+  no counter (upper limit)                               827 tx/s

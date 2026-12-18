@@ -1,0 +1,12 @@
+1. Asynchronous replication
+  PASS  a new order reaches the replica
+  PASS  the replica refuses writes (error 1290, super_read_only)
+2. Read your own write on the replica
+  200 of 200 reads right after COMMIT did not find the order; it appeared after 4.0 ms (median), 10.0 ms (longest)
+3. Failover: kill -9 the primary, promote the replica
+  asynchronous        4,677 orders acknowledged (1,169/s), 0 missing on the new primary, promoted in 2.4 s
+  PASS  semi-synchronous replication is on
+  semi-synchronous    4,989 orders acknowledged (1,247/s), 0 missing on the new primary, promoted in 2.4 s
+  PASS  semi-synchronous: no acknowledged order was lost
+
+PASS

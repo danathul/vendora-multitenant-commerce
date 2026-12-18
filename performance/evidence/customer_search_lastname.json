@@ -1,0 +1,32 @@
+{
+  "samples": [
+    {
+      "ms": 148.5618999977305,
+      "returned": 12,
+      "plan": [
+        [
+          "-> Limit: 20 row(s)  (cost=2198 rows=20) (actual time=0.5..3.08 rows=12 loops=1)\n    -> Filter: (customers.last_name like 'Gri%')  (cost=2198 rows=243) (actual time=0.5..3.07 rows=12 loops=1)\n        -> Index lookup on customers using uq_customers_store_email (store_id=30)  (cost=2198 rows=2188) (actual time=0.182..2.93 rows=2188 loops=1)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 72.40869999805,
+      "returned": 12,
+      "plan": [
+        [
+          "-> Limit: 20 row(s)  (cost=2198 rows=20) (actual time=0.535..3.13 rows=12 loops=1)\n    -> Filter: (customers.last_name like 'Gri%')  (cost=2198 rows=243) (actual time=0.534..3.13 rows=12 loops=1)\n        -> Index lookup on customers using uq_customers_store_email (store_id=30)  (cost=2198 rows=2188) (actual time=0.214..2.98 rows=2188 loops=1)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 73.67280000107712,
+      "returned": 12,
+      "plan": [
+        [
+          "-> Limit: 20 row(s)  (cost=2198 rows=20) (actual time=0.496..3.12 rows=12 loops=1)\n    -> Filter: (customers.last_name like 'Gri%')  (cost=2198 rows=243) (actual time=0.496..3.12 rows=12 loops=1)\n        -> Index lookup on customers using uq_customers_store_email (store_id=30)  (cost=2198 rows=2188) (actual time=0.183..2.97 rows=2188 loops=1)\n"
+        ]
+      ]
+    }
+  ],
+  "median_ms": 73.67280000107712
+}

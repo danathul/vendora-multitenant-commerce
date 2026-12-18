@@ -1,3 +1,7 @@
+DROP TABLE IF EXISTS app_categories;
+DROP TABLE IF EXISTS app_product_images;
+DROP TABLE IF EXISTS app_store_profiles;
+DROP TABLE IF EXISTS app_user_addresses;
 DROP TABLE IF EXISTS app_checkout_orders;
 DROP TABLE IF EXISTS app_checkout_requests;
 DROP TABLE IF EXISTS app_store_order_seq;
@@ -11,6 +15,8 @@ CREATE TABLE app_users (
   password_hash  VARCHAR(100)     NOT NULL,
   role           ENUM('CUSTOMER','MERCHANT','ADMIN') NOT NULL DEFAULT 'CUSTOMER',
   tenant_id      INT UNSIGNED     NULL,
+  phone          VARCHAR(30)      NULL,
+  status         ENUM('ACTIVE','BLOCKED') NOT NULL DEFAULT 'ACTIVE',
   created_at     DATETIME         NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_app_users_email (email),
@@ -35,6 +41,7 @@ CREATE TABLE app_checkout_requests (
   id           BIGINT UNSIGNED  NOT NULL AUTO_INCREMENT,
   app_user_id  BIGINT UNSIGNED  NOT NULL,
   request_key  VARCHAR(100)     NOT NULL,
+  shipping_address VARCHAR(300) NULL,
   created_at   DATETIME         NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_app_checkout_user_key (app_user_id, request_key),
@@ -48,6 +55,35 @@ CREATE TABLE app_checkout_orders (
   PRIMARY KEY (order_id),
   KEY ix_app_checkout_orders_checkout (checkout_id),
   CONSTRAINT fk_app_checkout_orders_req FOREIGN KEY (checkout_id) REFERENCES app_checkout_requests (id)
+) ENGINE=InnoDB;
+
+CREATE TABLE app_user_addresses (
+  id           BIGINT UNSIGNED  NOT NULL AUTO_INCREMENT,
+  app_user_id  BIGINT UNSIGNED  NOT NULL,
+  address      VARCHAR(300)     NOT NULL,
+  city         VARCHAR(80)      NULL,
+  country_code CHAR(2)          NOT NULL,
+  PRIMARY KEY (id),
+  KEY ix_app_user_addresses_user (app_user_id),
+  CONSTRAINT fk_app_user_addresses_user FOREIGN KEY (app_user_id) REFERENCES app_users (id)
+) ENGINE=InnoDB;
+
+CREATE TABLE app_store_profiles (
+  store_id     INT UNSIGNED     NOT NULL,
+  description  VARCHAR(500)     NULL,
+  logo_url     VARCHAR(500)     NULL,
+  PRIMARY KEY (store_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE app_product_images (
+  product_id   BIGINT UNSIGNED  NOT NULL,
+  image_url    VARCHAR(500)     NOT NULL,
+  PRIMARY KEY (product_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE app_categories (
+  name         VARCHAR(60)      NOT NULL,
+  PRIMARY KEY (name)
 ) ENGINE=InnoDB;
 
 INSERT INTO app_store_order_seq (store_id, next_seq)

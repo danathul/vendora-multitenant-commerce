@@ -1,81 +1,24 @@
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import "./app.css";
+import {
+  Badge,
+  Tile,
+  date,
+  formData,
+  look,
+  money,
+  totalsByCurrency,
+} from "./ui.jsx";
+import {
+  Categories,
+  Operations,
+  Profile,
+  Sales,
+  StoreProfile,
+  Users,
+} from "./panels.jsx";
 
-const CATEGORY_LOOK = {
-  Apparel: ["👕", "#fde7ef", "#f9c9d9"],
-  Footwear: ["👟", "#e7f0fe", "#c7dcfb"],
-  Electronics: ["🎧", "#e9e8fd", "#cfccfa"],
-  Home: ["🕯️", "#fdf1e3", "#f8dcbc"],
-  Beauty: ["💄", "#fce8f3", "#f6c8e2"],
-  Grocery: ["🫒", "#edf6e4", "#d3eabf"],
-  Sports: ["🏀", "#fff0e0", "#fdd6ad"],
-  Toys: ["🧸", "#fff6d9", "#fbe6a3"],
-  Books: ["📚", "#e6f4f1", "#c3e5de"],
-  Jewelry: ["💍", "#f3ecfb", "#dfd0f5"],
-  Baby: ["🍼", "#e8f6fb", "#c9e9f5"],
-  Garden: ["🌱", "#e9f6ea", "#c8e9cb"],
-};
-const look = (category) =>
-  CATEGORY_LOOK[category] || ["🛍️", "#f1eef6", "#e0d9ec"];
-
-function Tile({ category, size = "" }) {
-  const [icon, from, to] = look(category);
-  return (
-    <div
-      className={"tile " + size}
-      style={{ background: `linear-gradient(135deg, ${from}, ${to})` }}
-      aria-hidden="true"
-    >
-      <span>{icon}</span>
-    </div>
-  );
-}
-
-const money = (amount, currency) => {
-  try {
-    return new Intl.NumberFormat("en", {
-      style: "currency",
-      currency: currency || "USD",
-    }).format(Number(amount));
-  } catch {
-    return Number(amount).toFixed(2) + " " + (currency || "");
-  }
-};
-const totalsByCurrency = (lines) =>
-  Object.entries(
-    lines.reduce((sum, l) => {
-      sum[l.currency] = (sum[l.currency] || 0) + l.amount;
-      return sum;
-    }, {}),
-  )
-    .map(([currency, amount]) => money(amount, currency))
-    .join(" + ");
-const date = (value) =>
-  value
-    ? new Date(value).toLocaleDateString("en-GB", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      })
-    : "";
-const STATUS_TONE = {
-  PENDING: "amber",
-  PAID: "blue",
-  FULFILLED: "blue",
-  SHIPPED: "violet",
-  DELIVERED: "green",
-  CANCELLED: "grey",
-  REFUNDED: "grey",
-  APPROVED: "green",
-  SUSPENDED: "amber",
-  REJECTED: "red",
-};
-const Badge = ({ status }) => (
-  <span className={"badge " + (STATUS_TONE[status] || "grey")}>
-    {status.charAt(0) + status.slice(1).toLowerCase()}
-  </span>
-);
 const DEMO_ACCOUNTS = [
   ["Customer", "customer@vendora.test"],
   ["Merchant", "merchant@vendora.test"],
@@ -96,6 +39,10 @@ function App() {
     [query, setQuery] = useState(""),
     [category, setCategory] = useState(""),
     [sort, setSort] = useState("featured"),
+    [price, setPrice] = useState({ min: "", max: "" }),
+    [storeFilter, setStoreFilter] = useState(null),
+    [adminTab, setAdminTab] = useState("Stores"),
+    [addresses, setAddresses] = useState([]),
     [orders, setOrders] = useState([]),
     [merchant, setMerchant] = useState(null),
     [shop, setShop] = useState(""),
@@ -154,25 +101,73 @@ function App() {
       setBusy(false);
     }
   };
-  const productUrl = (n, q = query, c = category) =>
-    "/products?limit=" +
-    PAGE_SIZE +
-    "&page=" +
-    n +
-    "&q=" +
-    encodeURIComponent(q) +
-    "&category=" +
-    encodeURIComponent(c);
-  const load = (q = query, c = category) =>
+  const fetchMerchant = async (store, pages = 1) => {
+    let all;
+    for (let n = 1; n <= pages; n++) {
+      let next = await api(
+        "/merchant?" + new URLSearchParams({ store: store || "", page: n }),
+      );
+      all = all
+        ? {
+            ...all,
+            products: [...all.products, ...next.products],
+            orders: [...all.orders, ...next.orders],
+          }
+        : next;
+    }
+    return { ...all, pages };
+  };
+  // "expected" is what this page showed, so the server can tell what the merchant changed
+  // from what was sold or edited in the meantime
+  const saveProduct = async (p, changes) => {
+    try {
+      await api("/merchant/products?store=" + merchant.store.id, "POST", {
+        ...p,
+        ...changes,
+        expected: {
+          name: p.name,
+          price: p.price,
+          stock: p.stock,
+          category: p.category.name,
+          active: p.active,
+        },
+      });
+    } finally {
+      setMerchant(await fetchMerchant(merchant.store.id, merchant.pages));
+    }
+  };
+  // Sorting and filters run in the database, over all products and not only the loaded ones.
+  const productUrl = (n, f) =>
+    "/products?" +
+    new URLSearchParams({
+      limit: PAGE_SIZE,
+      page: n,
+      q: f.query,
+      category: f.category,
+      sort: f.sort,
+      min: f.price.min,
+      max: f.price.max,
+      store: f.store?.id || "",
+      ...(f.onlySaved && { ids: saved.join(",") }),
+    });
+  const filters = {
+    query,
+    category,
+    sort,
+    price,
+    store: storeFilter,
+    onlySaved,
+  };
+  const load = (changes = {}) =>
     run(async () => {
-      let rows = await api(productUrl(1, q, c));
+      let rows = await api(productUrl(1, { ...filters, ...changes }));
       setProducts(rows);
       setProductPage(1);
-      setMore(rows.length === PAGE_SIZE && !q);
+      setMore(rows.length === PAGE_SIZE);
     });
   const loadMore = () =>
     run(async () => {
-      let rows = await api(productUrl(productPage + 1));
+      let rows = await api(productUrl(productPage + 1, filters));
       setProducts([...products, ...rows]);
       setProductPage(productPage + 1);
       setMore(rows.length === PAGE_SIZE);
@@ -182,7 +177,7 @@ function App() {
       setUser(await api("/me"));
       setCategories(await api("/categories"));
       setCart(await api("/cart"));
-      let rows = await api(productUrl(1, "", ""));
+      let rows = await api(productUrl(1, filters));
       setProducts(rows);
       setMore(rows.length === PAGE_SIZE);
     });
@@ -192,9 +187,20 @@ function App() {
     window.scrollTo({ top: 0 });
     await run(async () => {
       if (p === "Orders") setOrders(await api("/orders"));
-      if (p === "Dashboard")
-        setMerchant(await api("/merchant" + (shop ? "?store=" + shop : "")));
-      if (p === "Admin") setStores(await api("/admin/stores"));
+      if (p === "Cart" && user) setAddresses((await api("/profile")).addresses);
+      if (p === "Dashboard") setMerchant(await fetchMerchant(shop));
+      if (p === "Admin") {
+        // every page: a store that waits for approval has the highest id
+        let all = [],
+          rows;
+        do {
+          rows = await api(
+            "/admin/stores?limit=100&page=" + (all.length / 100 + 1),
+          );
+          all.push(...rows);
+        } while (rows.length === 100);
+        setStores(all);
+      }
     });
   };
   const setQuantity = (id, n) =>
@@ -212,24 +218,15 @@ function App() {
     setDetail(p);
     fetch("/api/products/" + p.id).catch(() => {});
   };
-  const formData = (e) => Object.fromEntries(new FormData(e.target));
   const bagCount = cart.reduce((s, i) => s + i.quantity, 0);
   const toggleSaved = (id) =>
     setSaved(
       saved.includes(id) ? saved.filter((x) => x !== id) : [...saved, id],
     );
 
-  const shown = products
-    .filter((p) => !onlySaved || saved.includes(p.id))
-    .sort((a, b) =>
-      sort === "low"
-        ? Number(a.price) - Number(b.price)
-        : sort === "high"
-          ? Number(b.price) - Number(a.price)
-          : sort === "name"
-            ? a.name.localeCompare(b.name)
-            : 0,
-    );
+  const shown = onlySaved
+    ? products.filter((p) => saved.includes(p.id))
+    : products;
 
   const orderCard = (o, owner = false) => (
     <article className="card order" key={o.id}>
@@ -252,6 +249,12 @@ function App() {
           </li>
         ))}
       </ul>
+      {o.shippingAddress && (
+        <p className="note">
+          Deliver to: {o.shippingAddress}
+          {o.shippingCity && ", " + o.shippingCity}
+        </p>
+      )}
       <footer>
         <b>Total {money(o.total, o.currency)}</b>
         <div className="row">
@@ -259,6 +262,7 @@ function App() {
             <button
               className="ghost"
               onClick={() =>
+                window.confirm("Cancel this order?") &&
                 run(async () => {
                   await api("/orders/" + o.id + "/cancel", "POST");
                   await navigate("Orders");
@@ -297,7 +301,7 @@ function App() {
 
   const navItems = [
     "Shop",
-    ...(user ? ["Orders"] : []),
+    ...(user ? ["Orders", "Profile"] : []),
     ...(user?.role === "MERCHANT" ? ["Dashboard"] : []),
     ...(user?.role === "ADMIN" ? ["Admin"] : []),
   ];
@@ -416,7 +420,7 @@ function App() {
                   onClick={() => {
                     setCategory(c.id);
                     setOnlySaved(false);
-                    load(query, c.id);
+                    load({ category: c.id, onlySaved: false });
                   }}
                 >
                   {c.id && <span>{look(c.id)[0]}</span>}
@@ -442,10 +446,30 @@ function App() {
                 />
                 <button className="primary small">Search</button>
               </div>
+              <div className="price-range">
+                {["min", "max"].map((k) => (
+                  <input
+                    key={k}
+                    type="number"
+                    min="0"
+                    step="any"
+                    aria-label={k === "min" ? "Lowest price" : "Highest price"}
+                    placeholder={k === "min" ? "Min" : "Max"}
+                    value={price[k]}
+                    onChange={(e) =>
+                      setPrice({ ...price, [k]: e.target.value })
+                    }
+                    onBlur={() => load()}
+                  />
+                ))}
+              </div>
               <select
                 aria-label="Sort products"
                 value={sort}
-                onChange={(e) => setSort(e.target.value)}
+                onChange={(e) => {
+                  setSort(e.target.value);
+                  load({ sort: e.target.value });
+                }}
               >
                 <option value="featured">Newest first</option>
                 <option value="low">Price: low to high</option>
@@ -456,14 +480,46 @@ function App() {
                 type="button"
                 aria-pressed={onlySaved}
                 className={onlySaved ? "toggle on" : "toggle"}
-                onClick={() => setOnlySaved(!onlySaved)}
+                onClick={() => {
+                  setOnlySaved(!onlySaved);
+                  load({ onlySaved: !onlySaved });
+                }}
               >
                 ♥ Saved {saved.length > 0 && `(${saved.length})`}
               </button>
             </form>
 
+            {storeFilter && (
+              <div className="card store-banner">
+                {storeFilter.logo && (
+                  <Tile
+                    category=""
+                    size="tiny"
+                    image={storeFilter.logo}
+                    alt=""
+                  />
+                )}
+                <div>
+                  <b>{storeFilter.name}</b>
+                  <small className="block muted">
+                    {storeFilter.description}
+                  </small>
+                </div>
+                <button
+                  className="link"
+                  onClick={() => {
+                    setStoreFilter(null);
+                    load({ store: null });
+                  }}
+                >
+                  Show all stores
+                </button>
+              </div>
+            )}
+
             <p className="result-count">
-              {shown.length} products{category && " in " + category}
+              {shown.length}
+              {more && "+"} products{category && " in " + category}
               {query && ` matching “${query}”`}
             </p>
 
@@ -475,7 +531,11 @@ function App() {
                     aria-label={"View " + p.name}
                     onClick={() => open(p)}
                   >
-                    <Tile category={p.category.name} />
+                    <Tile
+                      category={p.category.name}
+                      image={p.image}
+                      alt={p.name}
+                    />
                   </button>
                   <button
                     className={"heart" + (saved.includes(p.id) ? " on" : "")}
@@ -486,7 +546,18 @@ function App() {
                     {saved.includes(p.id) ? "♥" : "♡"}
                   </button>
                   <div className="product-body">
-                    <small>{p.store?.name}</small>
+                    <small>
+                      <button
+                        className="store-link"
+                        onClick={() => {
+                          setStoreFilter(p.store);
+                          load({ store: p.store });
+                          window.scrollTo({ top: 0 });
+                        }}
+                      >
+                        {p.store?.name}
+                      </button>
+                    </small>
                     <h3>
                       <button onClick={() => open(p)}>{p.name}</button>
                     </h3>
@@ -517,7 +588,7 @@ function App() {
                   : "No products found. Try another search or category."}
               </div>
             )}
-            {more && !onlySaved && (
+            {more && (
               <div className="center">
                 <button className="ghost" disabled={busy} onClick={loadMore}>
                   {busy ? "Loading…" : "Show more products"}
@@ -708,12 +779,36 @@ function App() {
                       });
                     }}
                   >
+                    {addresses.length > 0 && (
+                      <label>
+                        Saved address
+                        <select
+                          defaultValue=""
+                          onChange={(e) => {
+                            let a = addresses[e.target.value],
+                              f = e.target.form;
+                            if (!a) return;
+                            f.address.value = a.address;
+                            f.city.value = a.city;
+                            f.country.value = a.country;
+                          }}
+                        >
+                          <option value="">Choose…</option>
+                          {addresses.map((a, n) => (
+                            <option key={a.id} value={n}>
+                              {a.address}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
                     <label>
                       Shipping address
                       <textarea
                         name="address"
                         required
                         minLength={8}
+                        maxLength={300}
                         rows={2}
                       />
                     </label>
@@ -762,6 +857,15 @@ function App() {
           </>
         )}
 
+        {page === "Profile" && user && (
+          <Profile
+            api={api}
+            run={run}
+            toast={setToast}
+            onName={(name) => setUser({ ...user, name })}
+          />
+        )}
+
         {page === "Dashboard" && merchant && (
           <>
             <div className="page-head">
@@ -776,9 +880,7 @@ function App() {
                   onChange={(e) => {
                     let store = e.target.value;
                     setShop(store);
-                    run(async () =>
-                      setMerchant(await api("/merchant?store=" + store)),
-                    );
+                    run(async () => setMerchant(await fetchMerchant(store)));
                   }}
                 >
                   {merchant.stores.map((s) => (
@@ -822,6 +924,8 @@ function App() {
                 </b>
               </div>
             </div>
+
+            <Sales api={api} run={run} store={merchant.store} />
 
             <section className="card">
               <h2>Add a product</h2>
@@ -870,6 +974,12 @@ function App() {
                   required
                 />
                 <input name="sku" placeholder="SKU (optional)" maxLength={40} />
+                <input
+                  name="image"
+                  type="url"
+                  pattern="https://.*"
+                  placeholder="Picture address, https:// (optional)"
+                />
                 <button className="primary">Add</button>
               </form>
             </section>
@@ -893,9 +1003,31 @@ function App() {
                       <tr key={p.id}>
                         <td>
                           <div className="cell-product">
-                            <Tile category={p.category.name} size="tiny" />
-                            <div>
-                              <b>{p.name}</b>
+                            <Tile
+                              category={p.category.name}
+                              size="tiny"
+                              image={p.image}
+                            />
+                            <div className="cell-fields">
+                              <input
+                                key={p.name}
+                                form={"p" + p.id}
+                                name="name"
+                                aria-label="Name"
+                                defaultValue={p.name}
+                                required
+                                maxLength={200}
+                              />
+                              <input
+                                key={"i" + p.image}
+                                form={"p" + p.id}
+                                name="image"
+                                type="url"
+                                pattern="https://.*"
+                                aria-label="Picture address"
+                                placeholder="Picture address, https://"
+                                defaultValue={p.image}
+                              />
                               <small>{p.category.name}</small>
                             </div>
                           </div>
@@ -903,6 +1035,7 @@ function App() {
                         <td className="muted">{p.sku}</td>
                         <td>
                           <input
+                            key={p.price}
                             form={"p" + p.id}
                             name="price"
                             defaultValue={p.price}
@@ -913,6 +1046,7 @@ function App() {
                         </td>
                         <td>
                           <input
+                            key={p.stock}
                             form={"p" + p.id}
                             name="stock"
                             defaultValue={p.stock}
@@ -935,13 +1069,10 @@ function App() {
                               e.preventDefault();
                               let d = formData(e);
                               run(async () => {
-                                await api(
-                                  "/merchant/products?store=" +
-                                    merchant.store.id,
-                                  "POST",
-                                  { ...p, ...d, stock: Number(d.stock) },
-                                );
-                                await navigate("Dashboard");
+                                await saveProduct(p, {
+                                  ...d,
+                                  stock: Number(d.stock),
+                                });
                                 setToast("Saved");
                               });
                             }}
@@ -951,15 +1082,7 @@ function App() {
                               type="button"
                               className="link"
                               onClick={() =>
-                                run(async () => {
-                                  await api(
-                                    "/merchant/products?store=" +
-                                      merchant.store.id,
-                                    "POST",
-                                    { ...p, active: !p.active },
-                                  );
-                                  await navigate("Dashboard");
-                                })
+                                run(() => saveProduct(p, { active: !p.active }))
                               }
                             >
                               {p.active ? "Hide" : "Show"}
@@ -973,10 +1096,37 @@ function App() {
               </div>
             </section>
 
+            <StoreProfile
+              api={api}
+              run={run}
+              toast={setToast}
+              store={merchant.store}
+            />
+
             <h2 className="section-title">Store orders</h2>
             <div className="stack">
               {merchant.orders.map((o) => orderCard(o, true))}
             </div>
+            {(merchant.orders.length === 50 * merchant.pages ||
+              merchant.products.length === 100 * merchant.pages) && (
+              <div className="center">
+                <button
+                  className="ghost"
+                  onClick={() =>
+                    run(async () =>
+                      setMerchant(
+                        await fetchMerchant(
+                          merchant.store.id,
+                          merchant.pages + 1,
+                        ),
+                      ),
+                    )
+                  }
+                >
+                  Load older products and orders
+                </button>
+              </div>
+            )}
           </>
         )}
 
@@ -985,113 +1135,119 @@ function App() {
             <div className="page-head">
               <div>
                 <small className="eyebrow">Platform admin</small>
-                <h1 className="page-title">Stores</h1>
+                <h1 className="page-title">{adminTab}</h1>
               </div>
             </div>
-            <div className="stats">
-              {["APPROVED", "PENDING", "SUSPENDED", "REJECTED"].map((s) => (
-                <div className="card stat" key={s}>
-                  <small>{s.charAt(0) + s.slice(1).toLowerCase()}</small>
-                  <b>{stores.filter((x) => x.status === s).length}</b>
-                </div>
+            <div className="chips" role="tablist" aria-label="Admin">
+              {["Stores", "Users", "Categories", "Operations"].map((t) => (
+                <button
+                  key={t}
+                  role="tab"
+                  aria-selected={adminTab === t}
+                  className={adminTab === t ? "chip active" : "chip"}
+                  onClick={() => setAdminTab(t)}
+                >
+                  {t}
+                </button>
               ))}
             </div>
-            <section className="card">
-              <div className="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>#</th>
-                      <th>Store</th>
-                      <th>Owner</th>
-                      <th>Status</th>
-                      <th></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {[...stores]
-                      .sort(
-                        (a, b) =>
-                          (b.status === "PENDING") - (a.status === "PENDING") ||
-                          a.id - b.id,
-                      )
-                      .map((s) => (
-                        <tr key={s.id}>
-                          <td className="muted">{s.id}</td>
-                          <td>
-                            <b>{s.name}</b>
-                          </td>
-                          <td>
-                            {s.owner.name}
-                            <small className="block muted">
-                              {s.owner.email}
-                            </small>
-                          </td>
-                          <td>
-                            <Badge status={s.status} />
-                          </td>
-                          <td>
-                            <div className="row end">
-                              {["APPROVED", "SUSPENDED", "REJECTED"]
-                                .filter((status) => status !== s.status)
-                                .map((status) => (
-                                  <button
-                                    key={status}
-                                    className={
-                                      status === "APPROVED"
-                                        ? "ghost small"
-                                        : "link"
-                                    }
-                                    onClick={() =>
-                                      run(async () => {
-                                        await api(
-                                          "/admin/stores/" + s.id,
-                                          "POST",
-                                          { status },
-                                        );
-                                        await navigate("Admin");
-                                      })
-                                    }
-                                  >
-                                    {status === "APPROVED"
-                                      ? "Approve"
-                                      : status === "SUSPENDED"
-                                        ? "Suspend"
-                                        : "Reject"}
-                                  </button>
-                                ))}
-                            </div>
-                          </td>
+            {adminTab === "Stores" && (
+              <>
+                <div className="stats">
+                  {["APPROVED", "PENDING", "SUSPENDED", "REJECTED"].map((s) => (
+                    <div className="card stat" key={s}>
+                      <small>{s.charAt(0) + s.slice(1).toLowerCase()}</small>
+                      <b>{stores.filter((x) => x.status === s).length}</b>
+                    </div>
+                  ))}
+                </div>
+                <section className="card">
+                  <div className="table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>#</th>
+                          <th>Store</th>
+                          <th>Owner</th>
+                          <th>Status</th>
+                          <th></th>
                         </tr>
-                      ))}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-            <section className="card">
-              <h2>Add a category</h2>
-              <form
-                className="inline-form"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  let f = e.target,
-                    d = formData(e);
-                  run(async () => {
-                    await api("/admin/categories", "POST", d);
-                    setCategories(await api("/categories"));
-                    f.reset();
-                    setToast("Category added");
-                  });
-                }}
-              >
-                <input name="name" placeholder="Category name" required />
-                <button className="primary">Add</button>
-              </form>
-              <p className="note">
-                Monitoring: open http://localhost:5601 (Kibana) and create a
-                data view for vendora-events* on @timestamp.
-              </p>
-            </section>
+                      </thead>
+                      <tbody>
+                        {[...stores]
+                          .sort(
+                            (a, b) =>
+                              (b.status === "PENDING") -
+                                (a.status === "PENDING") || a.id - b.id,
+                          )
+                          .map((s) => (
+                            <tr key={s.id}>
+                              <td className="muted">{s.id}</td>
+                              <td>
+                                <b>{s.name}</b>
+                              </td>
+                              <td>
+                                {s.owner.name}
+                                <small className="block muted">
+                                  {s.owner.email}
+                                </small>
+                              </td>
+                              <td>
+                                <Badge status={s.status} />
+                              </td>
+                              <td>
+                                <div className="row end">
+                                  {["APPROVED", "SUSPENDED", "REJECTED"]
+                                    .filter((status) => status !== s.status)
+                                    .map((status) => (
+                                      <button
+                                        key={status}
+                                        className={
+                                          status === "APPROVED"
+                                            ? "ghost small"
+                                            : "link"
+                                        }
+                                        onClick={() =>
+                                          run(async () => {
+                                            await api(
+                                              "/admin/stores/" + s.id,
+                                              "POST",
+                                              { status },
+                                            );
+                                            await navigate("Admin");
+                                          })
+                                        }
+                                      >
+                                        {status === "APPROVED"
+                                          ? "Approve"
+                                          : status === "SUSPENDED"
+                                            ? "Suspend"
+                                            : "Reject"}
+                                      </button>
+                                    ))}
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              </>
+            )}
+            {adminTab === "Users" && (
+              <Users api={api} run={run} toast={setToast} me={user} />
+            )}
+            {adminTab === "Categories" && (
+              <Categories
+                api={api}
+                run={run}
+                toast={setToast}
+                categories={categories}
+                reload={async () => setCategories(await api("/categories"))}
+              />
+            )}
+            {adminTab === "Operations" && <Operations api={api} run={run} />}
           </>
         )}
 
@@ -1112,7 +1268,12 @@ function App() {
               >
                 ×
               </button>
-              <Tile category={detail.category.name} size="large" />
+              <Tile
+                category={detail.category.name}
+                size="large"
+                image={detail.image}
+                alt={detail.name}
+              />
               <div className="modal-body">
                 <small className="eyebrow">
                   {detail.category.name} · {detail.store?.name}

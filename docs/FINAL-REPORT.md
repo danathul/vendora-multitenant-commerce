@@ -1,0 +1,99 @@
+# Vendora: final report
+
+Advanced Database Systems (DB-102, 10636415), Fall 2026. A marketplace where independent merchants share one
+platform, on the course kit's dataset: 200 stores, 6 million orders, 44 million events.
+
+**Group 3:** Maiar Obeid, Sondos Alqutob, Dana Thultheen. Use case numbers are those of our Milestone 1
+proposal.
+
+This report gives each topic in half a page. The linked pages hold the method, the numbers and the raw outputs.
+
+## 1. Where each graded item is
+
+| Item | Evidence |
+| --- | --- |
+| Marketplace flows, end to end | Section 2; `integration.test.js`, `features.test.js` |
+| Speed at full scale | Sections 3 and 4 |
+| T01, T02 | [T01-T02-tuning-report.md](T01-T02-tuning-report.md), [performance/evidence/Tuning.md](../performance/evidence/Tuning.md) |
+| T03 | [T03-ADR-tenancy.md](T03-ADR-tenancy.md), [T03-design-review.md](T03-design-review.md) |
+| T04, T05 | [T04-transactions.md](T04-transactions.md), [T05-concurrency.md](T05-concurrency.md), [T05-runbook.md](T05-runbook.md) |
+| T06 | [T06-partitioning.md](T06-partitioning.md), with a sharding experiment |
+| T07 | [T07-recovery-plan.md](T07-recovery-plan.md) |
+| T08 (extra) | [T08-replication.md](T08-replication.md) |
+| T09 | [T09-operations.md](T09-operations.md), Admin → Operations |
+| Schema and ERD | [ERD.md](ERD.md), `sql/`, `prisma/schema.prisma` |
+
+## 2. The product
+
+| Who | Can |
+| --- | --- |
+| Visitor | Browse, search, filter by category, store and price, sort, fill a bag (kept after signing in) |
+| Customer | Check out from several stores at once, see and cancel orders, keep a profile and addresses |
+| Merchant | Register a store, edit its profile, add and edit products, ship and deliver orders, see sales by period and status |
+| Administrator | Approve and suspend stores, block users, manage categories, watch the Operations page |
+
+React, Node.js/Express, Prisma, MySQL 8; Redis holds sessions and bags; Elasticsearch serves search and request logs, and
+MySQL's FULLTEXT index takes over search when it is down.
+
+## 3. Schema (T03)
+
+One shared schema with `tenant_id` on every row of a merchant, checked in one place in the API. The kit's 8 tables keep their
+columns; Vendora adds 9 `app_*` tables. The 20 newest orders of store 1 read 45,711 pages (11.8 s) with the kit's indexes
+on a cold cache, because a store's rows are spread over the whole table. With our index: 42 pages, 9 ms.
+
+## 4. Performance (T01, T02)
+
+We ranked the kit's workload by total time, then added indexes one at a time and measured each.
+
+| Kit workload, full dataset, 8 threads, 120 s | Before | After |
+| --- | --- | --- |
+| Statements per second | 4 | 817 |
+| Stopped at the 20 s limit | 33 of 550 | 0 of 102,160 |
+
+The price: bulk INSERT into `orders` is 59 % slower, into `events` 53 %. We rejected two indexes that did not earn that and
+removed a redundant one.
+
+**On the team's shared server** the same files ran on `shopdb` and `shopdb_full`: partitions in 5 minutes and indexes in 36
+minutes at full scale, with all row counts unchanged. Details: `docs/results/shared-server.txt`.
+
+## 5. Transactions and concurrency (T04, T05)
+
+| Test | Result |
+| --- | --- |
+| 320 attempts on the last 100 units | Read-then-write sold 320. Ours sells exactly 100 |
+| Merchant saves an old form after 20 sales | Before: the 20 sales were overwritten. Now they stay, or the merchant gets HTTP 409 |
+| 8 workers with overlapping products | 1,479 deadlocks before, 0 after locking in product-id order |
+| `kill -9` under load | 17,769 acknowledged orders, 0 lost, with `innodb_flush_log_at_trx_commit = 1` |
+
+## 6. Partitioning and sharding (T06)
+
+`events` is partitioned by month. One month over all stores: 18.4 s → 3.3 s, reading 1 of 35 partitions. Taking a month of 1.08 million
+rows out of the table: 0.06 s instead of about 36 s. `orders` stays whole, because MySQL does not allow foreign keys on partitioned tables.
+
+A sharding experiment on two servers: placing tenants with a directory gives four equal shards, while ranges of tenant ids put 74 % of the
+orders on one. A tenant of 3,034 orders moved to another shard in 0.2 s.
+
+## 7. Backup and recovery (T07)
+
+A full backup every night and the binlog every 5 minutes. A drill restores both into an empty server and checks them:
+261 s on the lab data with all indexes (142 s before we added them). Recovering to the moment before a wrong UPDATE took 142 s, also before the indexes. RPO 5 minutes when the disk is lost, provided the copies
+are on another disk; 0 after a crash.
+
+## 8. Replication (T08, extra)
+
+A primary and a replica: after `kill -9` the replica takes over in 2.4 s, and with semi-synchronous replication none of 4,989 acknowledged
+orders was missing. A read on the replica right after a COMMIT was always too early (4 ms behind), so a user's own data is read from the primary.
+
+## 9. Operations (T09)
+
+`/api/health` for machines, the Operations page for people: 9 checks with a warning and a critical limit, an hour of
+charts, the most expensive statements, table sizes. Each check has a first step in [T09-operations.md](T09-operations.md).
+
+## 10. Limits we know
+
+- Measured on a laptop in WSL2, not on a production server. Compare before and after, not the absolute times.
+- Backup and recovery times were measured on the lab data (1.2 million orders), not on the full set.
+- Cash on delivery only. Pictures are web addresses, not uploads.
+- Elasticsearch and Kibana are configured in `compose.yaml`, but the automatic tests ran without them.
+- The kit's tables allow a row to point at another tenant's parent (single-column foreign keys). The API never writes one.
+- Sharding and replication are experiments: the application itself uses one server.

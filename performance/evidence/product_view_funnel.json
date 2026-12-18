@@ -1,0 +1,32 @@
+{
+  "samples": [
+    {
+      "ms": 2328.5628000012366,
+      "returned": 1,
+      "plan": [
+        [
+          "-> Aggregate: count(distinct `events`.session_id)  (cost=901361 rows=1) (actual time=2624..2624 rows=1 loops=1)\n    -> Filter: ((`events`.event_type = 'product_view') and (`events`.product_id = 10477))  (cost=888858 rows=125032) (actual time=8.56..2623 rows=91 loops=1)\n        -> Table scan on events  (cost=888858 rows=8.75e+6) (actual time=0.15..1750 rows=8.8e+6 loops=1)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 2322.892899999715,
+      "returned": 1,
+      "plan": [
+        [
+          "-> Aggregate: count(distinct `events`.session_id)  (cost=901361 rows=1) (actual time=2623..2623 rows=1 loops=1)\n    -> Filter: ((`events`.event_type = 'product_view') and (`events`.product_id = 10477))  (cost=888858 rows=125032) (actual time=8.67..2623 rows=91 loops=1)\n        -> Table scan on events  (cost=888858 rows=8.75e+6) (actual time=0.296..1749 rows=8.8e+6 loops=1)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 2332.8576000021712,
+      "returned": 1,
+      "plan": [
+        [
+          "-> Aggregate: count(distinct `events`.session_id)  (cost=901361 rows=1) (actual time=2622..2622 rows=1 loops=1)\n    -> Filter: ((`events`.event_type = 'product_view') and (`events`.product_id = 10477))  (cost=888858 rows=125032) (actual time=8.59..2621 rows=91 loops=1)\n        -> Table scan on events  (cost=888858 rows=8.75e+6) (actual time=0.156..1748 rows=8.8e+6 loops=1)\n"
+        ]
+      ]
+    }
+  ],
+  "median_ms": 2328.5628000012366
+}

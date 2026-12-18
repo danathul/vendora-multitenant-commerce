@@ -1,0 +1,350 @@
+{
+  "at": "2026-12-12T20:30:54.105057+00:00",
+  "trials": [
+    {
+      "table": "orders",
+      "trial": 1,
+      "key": "combined",
+      "ms": 967.375,
+      "rows": 50000
+    },
+    {
+      "table": "orders",
+      "trial": 1,
+      "key": "ix_dana_number",
+      "ms": 593.106,
+      "rows": 50000
+    },
+    {
+      "table": "orders",
+      "trial": 1,
+      "key": "baseline",
+      "ms": 461.254,
+      "rows": 50000
+    },
+    {
+      "table": "orders",
+      "trial": 1,
+      "key": "ix_dana_daily",
+      "ms": 494.711,
+      "rows": 50000
+    },
+    {
+      "table": "orders",
+      "trial": 1,
+      "key": "ix_dana_recent",
+      "ms": 542.952,
+      "rows": 50000
+    },
+    {
+      "table": "orders",
+      "trial": 1,
+      "key": "ix_dana_status",
+      "ms": 520.473,
+      "rows": 50000
+    },
+    {
+      "table": "orders",
+      "trial": 1,
+      "key": "ix_dana_city",
+      "ms": 572.131,
+      "rows": 50000
+    },
+    {
+      "table": "orders",
+      "trial": 2,
+      "key": "ix_dana_recent",
+      "ms": 495.641,
+      "rows": 50000
+    },
+    {
+      "table": "orders",
+      "trial": 2,
+      "key": "combined",
+      "ms": 947.243,
+      "rows": 50000
+    },
+    {
+      "table": "orders",
+      "trial": 2,
+      "key": "ix_dana_daily",
+      "ms": 582.795,
+      "rows": 50000
+    },
+    {
+      "table": "orders",
+      "trial": 2,
+      "key": "baseline",
+      "ms": 427.079,
+      "rows": 50000
+    },
+    {
+      "table": "orders",
+      "trial": 2,
+      "key": "ix_dana_city",
+      "ms": 671.236,
+      "rows": 50000
+    },
+    {
+      "table": "orders",
+      "trial": 2,
+      "key": "ix_dana_number",
+      "ms": 654.422,
+      "rows": 50000
+    },
+    {
+      "table": "orders",
+      "trial": 2,
+      "key": "ix_dana_status",
+      "ms": 607.3,
+      "rows": 50000
+    },
+    {
+      "table": "orders",
+      "trial": 3,
+      "key": "ix_dana_daily",
+      "ms": 548.821,
+      "rows": 50000
+    },
+    {
+      "table": "orders",
+      "trial": 3,
+      "key": "combined",
+      "ms": 1033.738,
+      "rows": 50000
+    },
+    {
+      "table": "orders",
+      "trial": 3,
+      "key": "ix_dana_recent",
+      "ms": 490.219,
+      "rows": 50000
+    },
+    {
+      "table": "orders",
+      "trial": 3,
+      "key": "ix_dana_number",
+      "ms": 582.527,
+      "rows": 50000
+    },
+    {
+      "table": "orders",
+      "trial": 3,
+      "key": "ix_dana_status",
+      "ms": 573.853,
+      "rows": 50000
+    },
+    {
+      "table": "orders",
+      "trial": 3,
+      "key": "ix_dana_city",
+      "ms": 579.836,
+      "rows": 50000
+    },
+    {
+      "table": "orders",
+      "trial": 3,
+      "key": "baseline",
+      "ms": 424.837,
+      "rows": 50000
+    },
+    {
+      "table": "payments",
+      "trial": 1,
+      "key": "ix_dana_refund",
+      "ms": 385.102,
+      "rows": 50000
+    },
+    {
+      "table": "payments",
+      "trial": 1,
+      "key": "baseline",
+      "ms": 357.302,
+      "rows": 50000
+    },
+    {
+      "table": "payments",
+      "trial": 2,
+      "key": "baseline",
+      "ms": 280.269,
+      "rows": 50000
+    },
+    {
+      "table": "payments",
+      "trial": 2,
+      "key": "ix_dana_refund",
+      "ms": 385.35,
+      "rows": 50000
+    },
+    {
+      "table": "payments",
+      "trial": 3,
+      "key": "ix_dana_refund",
+      "ms": 431.932,
+      "rows": 50000
+    },
+    {
+      "table": "payments",
+      "trial": 3,
+      "key": "baseline",
+      "ms": 278.613,
+      "rows": 50000
+    },
+    {
+      "table": "events",
+      "trial": 1,
+      "key": "combined",
+      "ms": 626.991,
+      "rows": 50000
+    },
+    {
+      "table": "events",
+      "trial": 1,
+      "key": "ix_dana_store",
+      "ms": 310.596,
+      "rows": 50000
+    },
+    {
+      "table": "events",
+      "trial": 1,
+      "key": "baseline",
+      "ms": 257.437,
+      "rows": 50000
+    },
+    {
+      "table": "events",
+      "trial": 1,
+      "key": "ix_dana_session",
+      "ms": 442.37,
+      "rows": 50000
+    },
+    {
+      "table": "events",
+      "trial": 1,
+      "key": "ix_dana_product",
+      "ms": 442.293,
+      "rows": 50000
+    },
+    {
+      "table": "events",
+      "trial": 2,
+      "key": "combined",
+      "ms": 723.806,
+      "rows": 50000
+    },
+    {
+      "table": "events",
+      "trial": 2,
+      "key": "baseline",
+      "ms": 243.927,
+      "rows": 50000
+    },
+    {
+      "table": "events",
+      "trial": 2,
+      "key": "ix_dana_session",
+      "ms": 504.818,
+      "rows": 50000
+    },
+    {
+      "table": "events",
+      "trial": 2,
+      "key": "ix_dana_product",
+      "ms": 439.683,
+      "rows": 50000
+    },
+    {
+      "table": "events",
+      "trial": 2,
+      "key": "ix_dana_store",
+      "ms": 310.584,
+      "rows": 50000
+    },
+    {
+      "table": "events",
+      "trial": 3,
+      "key": "ix_dana_store",
+      "ms": 376.133,
+      "rows": 50000
+    },
+    {
+      "table": "events",
+      "trial": 3,
+      "key": "combined",
+      "ms": 622.957,
+      "rows": 50000
+    },
+    {
+      "table": "events",
+      "trial": 3,
+      "key": "ix_dana_session",
+      "ms": 422.415,
+      "rows": 50000
+    },
+    {
+      "table": "events",
+      "trial": 3,
+      "key": "ix_dana_product",
+      "ms": 416.568,
+      "rows": 50000
+    },
+    {
+      "table": "events",
+      "trial": 3,
+      "key": "baseline",
+      "ms": 243.682,
+      "rows": 50000
+    }
+  ],
+  "orders": {
+    "source": [
+      50000,
+      1,
+      50000,
+      1250025000
+    ],
+    "indexes": {
+      "ix_dana_city": "store_id,shipping_city,created_at",
+      "ix_dana_daily": "created_at,status,total",
+      "ix_dana_number": "order_number",
+      "ix_dana_recent": "store_id,created_at,total",
+      "ix_dana_status": "store_id,status,created_at"
+    },
+    "baseline": [
+      "PRIMARY",
+      "fk_orders_customer",
+      "fk_orders_store"
+    ]
+  },
+  "payments": {
+    "source": [
+      50000,
+      1,
+      50000,
+      1250025000
+    ],
+    "indexes": {
+      "ix_dana_refund": "status,created_at,order_id,amount"
+    },
+    "baseline": [
+      "PRIMARY",
+      "fk_payments_order"
+    ]
+  },
+  "events": {
+    "source": [
+      50000,
+      1,
+      50000,
+      1250025000
+    ],
+    "indexes": {
+      "ix_dana_product": "product_id,event_type,session_id",
+      "ix_dana_session": "session_id,occurred_at,event_type",
+      "ix_dana_store": "store_id,occurred_at,event_type,session_id"
+    },
+    "baseline": [
+      "PRIMARY"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+MySQL 8.0.46-0ubuntu0.24.04.4, shopdb_full, buffer pool 1024 MB, flush_log_at_trx_commit 1, sync_binlog 1
+SELECT id, order_number, status, total, created_at FROM orders WHERE store_id = ? ORDER BY created_at DESC LIMIT 20
+
+ store    orders   cold ms  pages read   warm ms   (medians of 3)
+   150     4,659   1,102.3       4,498      15.8
+     1   719,310  11,803.8      45,711   1,477.5
+
+-> Limit: 20 row(s)  (cost=176771 rows=20)
+    -> Sort: orders.created_at DESC, limit input to 20 row(s) per chunk  (cost=176771 rows=1.43e+6)
+        -> Index lookup on orders using fk_orders_store (store_id=1)  (cost=176771 rows=1.43e+6)
+

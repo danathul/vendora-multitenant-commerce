@@ -1,0 +1,32 @@
+{
+  "samples": [
+    {
+      "ms": 70.83380000040052,
+      "returned": 1,
+      "plan": [
+        [
+          "-> Index lookup on payments using fk_payments_order (order_id=886276)  (cost=1.08 rows=1) (actual time=0.0213..0.0229 rows=1 loops=1)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 70.344900002965,
+      "returned": 1,
+      "plan": [
+        [
+          "-> Index lookup on payments using fk_payments_order (order_id=886276)  (cost=1.08 rows=1) (actual time=0.0234..0.0249 rows=1 loops=1)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 70.95340000159922,
+      "returned": 1,
+      "plan": [
+        [
+          "-> Index lookup on payments using fk_payments_order (order_id=886276)  (cost=1.08 rows=1) (actual time=0.0227..0.0244 rows=1 loops=1)\n"
+        ]
+      ]
+    }
+  ],
+  "median_ms": 70.83380000040052
+}

@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+const API = process.env.API || "http://localhost:3001/api";
 test(
   "checkout splits stores, isolates merchants, and cancels exactly once",
   { skip: !process.env.INTEGRATION },
@@ -7,7 +8,7 @@ test(
     const client = () => {
       let cookie = "";
       return async (path, method = "GET", body) => {
-        let r = await fetch("http://localhost:3001/api" + path, {
+        let r = await fetch(API + path, {
           method,
           headers: { "Content-Type": "application/json", Cookie: cookie },
           body: body ? JSON.stringify(body) : undefined,

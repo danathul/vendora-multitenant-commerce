@@ -1,0 +1,32 @@
+{
+  "samples": [
+    {
+      "ms": 85.7285000020056,
+      "returned": 10,
+      "plan": [
+        [
+          "-> Limit: 10 row(s)  (actual time=15.8..15.8 rows=10 loops=1)\n    -> Sort: qty DESC, limit input to 10 row(s) per chunk  (actual time=15.8..15.8 rows=10 loops=1)\n        -> Table scan on <temporary>  (actual time=15.8..15.8 rows=74 loops=1)\n            -> Aggregate using temporary table  (actual time=15.8..15.8 rows=74 loops=1)\n                -> Nested loop inner join  (cost=29839 rows=12335) (actual time=14.3..15.6 rows=266 loops=1)\n                    -> Nested loop inner join  (cost=17874 rows=12335) (actual time=14.3..15.3 rows=266 loops=1)\n                        -> Filter: (o.created_at >= <cache>(('2026-09-13 00:00:00' - interval 7 day)))  (cost=4387 rows=5160) (actual time=14.3..14.3 rows=114 loops=1)\n                            -> Index lookup on o using fk_orders_store (store_id=30)  (cost=4387 rows=15482) (actual time=0.482..13.9 rows=8669 loops=1)\n                        -> Index lookup on oi using fk_items_order (order_id=o.id)  (cost=2.37 rows=2.39) (actual time=0.00752..0.00858 rows=2.33 loops=114)\n                    -> Single-row index lookup on p using PRIMARY (id=oi.product_id)  (cost=0.87 rows=1) (actual time=910e-6..927e-6 rows=1 loops=266)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 84.76449999943725,
+      "returned": 10,
+      "plan": [
+        [
+          "-> Limit: 10 row(s)  (actual time=16..16 rows=10 loops=1)\n    -> Sort: qty DESC, limit input to 10 row(s) per chunk  (actual time=16..16 rows=10 loops=1)\n        -> Table scan on <temporary>  (actual time=15.9..15.9 rows=74 loops=1)\n            -> Aggregate using temporary table  (actual time=15.9..15.9 rows=74 loops=1)\n                -> Nested loop inner join  (cost=29839 rows=12335) (actual time=14.2..15.7 rows=266 loops=1)\n                    -> Nested loop inner join  (cost=17874 rows=12335) (actual time=14.2..15.4 rows=266 loops=1)\n                        -> Filter: (o.created_at >= <cache>(('2026-09-13 00:00:00' - interval 7 day)))  (cost=4387 rows=5160) (actual time=14.2..14.2 rows=114 loops=1)\n                            -> Index lookup on o using fk_orders_store (store_id=30)  (cost=4387 rows=15482) (actual time=0.46..13.8 rows=8669 loops=1)\n                        -> Index lookup on oi using fk_items_order (order_id=o.id)  (cost=2.37 rows=2.39) (actual time=0.00939..0.0101 rows=2.33 loops=114)\n                    -> Single-row index lookup on p using PRIMARY (id=oi.product_id)  (cost=0.87 rows=1) (actual time=0.00102..0.00104 rows=1 loops=266)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 84.46869999897899,
+      "returned": 10,
+      "plan": [
+        [
+          "-> Limit: 10 row(s)  (actual time=15.6..15.6 rows=10 loops=1)\n    -> Sort: qty DESC, limit input to 10 row(s) per chunk  (actual time=15.6..15.6 rows=10 loops=1)\n        -> Table scan on <temporary>  (actual time=15.6..15.6 rows=74 loops=1)\n            -> Aggregate using temporary table  (actual time=15.6..15.6 rows=74 loops=1)\n                -> Nested loop inner join  (cost=29839 rows=12335) (actual time=14.1..15.4 rows=266 loops=1)\n                    -> Nested loop inner join  (cost=17874 rows=12335) (actual time=14.1..15.1 rows=266 loops=1)\n                        -> Filter: (o.created_at >= <cache>(('2026-09-13 00:00:00' - interval 7 day)))  (cost=4387 rows=5160) (actual time=14.1..14.1 rows=114 loops=1)\n                            -> Index lookup on o using fk_orders_store (store_id=30)  (cost=4387 rows=15482) (actual time=0.505..13.8 rows=8669 loops=1)\n                        -> Index lookup on oi using fk_items_order (order_id=o.id)  (cost=2.37 rows=2.39) (actual time=0.00747..0.00816 rows=2.33 loops=114)\n                    -> Single-row index lookup on p using PRIMARY (id=oi.product_id)  (cost=0.87 rows=1) (actual time=948e-6..966e-6 rows=1 loops=266)\n"
+        ]
+      ]
+    }
+  ],
+  "median_ms": 84.76449999943725
+}

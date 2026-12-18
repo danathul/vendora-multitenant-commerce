@@ -1,0 +1,32 @@
+{
+  "samples": [
+    {
+      "ms": 84.66480000060983,
+      "returned": 20,
+      "plan": [
+        [
+          "-> Limit: 20 row(s)  (cost=5419 rows=20) (actual time=15.8..15.8 rows=20 loops=1)\n    -> Sort: orders.created_at DESC, limit input to 20 row(s) per chunk  (cost=5419 rows=15482) (actual time=15.8..15.8 rows=20 loops=1)\n        -> Index lookup on orders using fk_orders_store (store_id=30)  (cost=5419 rows=15482) (actual time=0.515..14.5 rows=8669 loops=1)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 85.43590000044787,
+      "returned": 20,
+      "plan": [
+        [
+          "-> Limit: 20 row(s)  (cost=5419 rows=20) (actual time=15.8..15.8 rows=20 loops=1)\n    -> Sort: orders.created_at DESC, limit input to 20 row(s) per chunk  (cost=5419 rows=15482) (actual time=15.8..15.8 rows=20 loops=1)\n        -> Index lookup on orders using fk_orders_store (store_id=30)  (cost=5419 rows=15482) (actual time=0.501..14.5 rows=8669 loops=1)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 88.6871999973664,
+      "returned": 20,
+      "plan": [
+        [
+          "-> Limit: 20 row(s)  (cost=5419 rows=20) (actual time=15.9..15.9 rows=20 loops=1)\n    -> Sort: orders.created_at DESC, limit input to 20 row(s) per chunk  (cost=5419 rows=15482) (actual time=15.9..15.9 rows=20 loops=1)\n        -> Index lookup on orders using fk_orders_store (store_id=30)  (cost=5419 rows=15482) (actual time=0.608..14.7 rows=8669 loops=1)\n"
+        ]
+      ]
+    }
+  ],
+  "median_ms": 85.43590000044787
+}

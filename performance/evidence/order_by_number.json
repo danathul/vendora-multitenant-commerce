@@ -1,0 +1,32 @@
+{
+  "samples": [
+    {
+      "ms": 393.919599999208,
+      "returned": 1,
+      "plan": [
+        [
+          "-> Filter: (orders.order_number = 'S138-00000229')  (cost=121431 rows=119180) (actual time=69.4..367 rows=1 loops=1)\n    -> Table scan on orders  (cost=121431 rows=1.19e+6) (actual time=0.09..303 rows=1.2e+6 loops=1)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 389.80219999939436,
+      "returned": 1,
+      "plan": [
+        [
+          "-> Filter: (orders.order_number = 'S138-00000229')  (cost=121431 rows=119180) (actual time=69..366 rows=1 loops=1)\n    -> Table scan on orders  (cost=121431 rows=1.19e+6) (actual time=0.132..303 rows=1.2e+6 loops=1)\n"
+        ]
+      ]
+    },
+    {
+      "ms": 389.7947999976168,
+      "returned": 1,
+      "plan": [
+        [
+          "-> Filter: (orders.order_number = 'S138-00000229')  (cost=121431 rows=119180) (actual time=68.9..366 rows=1 loops=1)\n    -> Table scan on orders  (cost=121431 rows=1.19e+6) (actual time=0.0965..303 rows=1.2e+6 loops=1)\n"
+        ]
+      ]
+    }
+  ],
+  "median_ms": 389.80219999939436
+}

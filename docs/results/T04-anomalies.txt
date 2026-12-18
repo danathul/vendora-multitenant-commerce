@@ -1,0 +1,42 @@
+MySQL 8.0.46-0ubuntu0.24.04.4
+
+1. LOST UPDATE: stock 74, A sells 3, B sells 2. Correct result: 69
+  step by step at REPEATABLE READ (the default):
+    A: SELECT stock_qty FROM products WHERE id = 12090  -> 74
+    B: SELECT stock_qty FROM products WHERE id = 12090  -> 74
+    A: UPDATE products SET stock_qty = 71 WHERE id = 12090  -> ok
+    B: UPDATE products SET stock_qty = 72 WHERE id = 12090  -> ok
+
+  result per level
+  READ UNCOMMITTED          stock = 72  -- A's sale is LOST
+  READ COMMITTED            stock = 72  -- A's sale is LOST
+  REPEATABLE READ           stock = 72  -- A's sale is LOST
+  SERIALIZABLE              stock = 71  -- one side got 1213 (deadlock), must retry
+
+2. WRITE SKEW: one order, 'delivered' clicked twice. Rule: one captured payment per order
+  step by step at REPEATABLE READ:
+    A: SELECT COUNT(*) FROM payments WHERE order_id = 1201204 AND status = 'captured'  -> 0 payments
+    B: SELECT COUNT(*) FROM payments WHERE order_id = 1201204 AND status = 'captured'  -> 0 payments
+    A: INSERT INTO payments (tenant_id, order_id, provider, status, amount, currency, created_at) VALUES (1, 1201204, 'cod', 'captured', 10, 'USD', UTC_TIMESTAMP())  -> ok
+    B: INSERT INTO payments (tenant_id, order_id, provider, status, amount, currency, created_at) VALUES (1, 1201204, 'cod', 'captured', 10, 'USD', UTC_TIMESTAMP())  -> ok
+
+  result per level
+  READ UNCOMMITTED          2 payment(s)  -- customer CHARGED TWICE
+  READ COMMITTED            2 payment(s)  -- customer CHARGED TWICE
+  REPEATABLE READ           2 payment(s)  -- customer CHARGED TWICE
+  SERIALIZABLE              1 payment(s)  -- one side got 1213 (deadlock), must retry
+
+3. READ SKEW: an export reads the total, the order changes, it reads the items
+  READ UNCOMMITTED          order total 10.00, items sum 20.00  -- does not add up
+  READ COMMITTED            order total 10.00, items sum 20.00  -- does not add up
+  REPEATABLE READ           order total 10.00, items sum 10.00
+  SERIALIZABLE              order total 10.00, items sum 10.00  (the writer waits)
+
+THE FIXES, at REPEATABLE READ
+    A: UPDATE products SET stock_qty = stock_qty - 3 WHERE id = 12108 AND stock_qty >= 3  -> ok
+    B: UPDATE products SET stock_qty = stock_qty - 2 WHERE id = 12108 AND stock_qty >= 2  -> WAITS for a lock
+  lost update: stock = 69 PASS
+    A: UPDATE orders SET status = 'delivered' WHERE id = 1201213 AND status = 'shipped'  -> 1 row: A inserts the payment
+    B: UPDATE orders SET status = 'delivered' WHERE id = 1201213 AND status = 'shipped'  -> WAITS for a lock
+    B, after A's COMMIT: 0 rows changed, so B stops and inserts nothing
+  write skew: 1 payment PASS

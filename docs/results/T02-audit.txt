@@ -1,0 +1,14 @@
+MySQL 8.0.46-0ubuntu0.24.04.4, shopdb_full, buffer pool 1024 MB, flush_log_at_trx_commit 1, sync_binlog 1
+
+Unused since the server started (sys.schema_unused_indexes)
+  order_items.fk_items_product
+  products.ft_products_title
+
+Redundant (sys.schema_redundant_indexes)
+
+fk_orders_store (store_id), created again for this test: VISIBLE -> INVISIBLE -> DROP
+  orders of store 1, newest first          0.44 ms           ->     0.74 ms
+  orders of store 100, newest first        0.49 ms           ->     0.60 ms
+  count of store 1                         85.8 ms (used it) ->     90.7 ms
+  join from stores                          119 ms           ->      106 ms
+  dropped; the foreign key now uses another index that starts with store_id
