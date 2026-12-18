@@ -769,6 +769,10 @@ section.card + section.card,
   background: #fbfafd;
   border-top: 1px solid var(--line);
 }
+.order > .note {
+  margin: 0;
+  padding: 0 20px 14px;
+}
 .order ul {
   list-style: none;
   margin: 0;
@@ -970,6 +974,89 @@ td input {
   margin-left: auto;
 }
 
+.cell-fields {
+  display: grid;
+  gap: 6px;
+  min-width: 170px;
+}
+td .cell-fields input {
+  width: 100%;
+}
+.wrap-row {
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin-bottom: 14px;
+}
+img.tile.photo {
+  object-fit: cover;
+}
+.store-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.store-link:hover {
+  text-decoration: underline;
+}
+.store-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.store-banner .link {
+  margin-left: auto;
+}
+.price-range {
+  display: flex;
+  gap: 8px;
+}
+.price-range input {
+  width: 104px;
+}
+.trends {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px 32px;
+}
+.trend {
+  margin: 0;
+}
+.trend figcaption {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+}
+.trend figcaption small:first-child {
+  grid-column: 1 / -1;
+}
+.trend figcaption b {
+  font-size: 22px;
+}
+.trend svg {
+  display: block;
+  width: 100%;
+  height: 96px;
+  margin: 8px 0;
+}
+.trend polyline {
+  fill: none;
+  stroke: var(--brand);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.trend .axis {
+  stroke: var(--line);
+  vector-effect: non-scaling-stroke;
+}
+td code {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 900px) {
   .hero,
   .split,
@@ -1021,7 +1108,17 @@ td input {
     flex: 1;
   }
   .bag-row {
-    grid-template-columns: 56px 1fr;
+    grid-template-columns: 56px auto 1fr;
+  }
+  .bag-row > div:nth-child(2) {
+    grid-column: 2 / -1;
+  }
+  .bag-row .stepper {
+    grid-column: 1 / 3;
+    justify-self: start;
+  }
+  .bag-row .link {
+    justify-self: end;
   }
   .tile.small {
     width: 56px;

@@ -1,0 +1,16 @@
+2026-12-18 20:40:55 binlog: 1 file(s) copied, archive ends at binlog.000005
+drill is up on 127.0.0.1:3317
+2026-12-18 20:43:10 restored shopdb-20261218-203734.sql.gz in 129 s
+WARNING: The option --database has been used. It may filter parts of transactions, but will include the GTIDs in any case. If you want to exclude or include transactions, you should use the options --exclude-gtids or --include-gtids, respectively, instead.
+WARNING: The option --database has been used. It may filter parts of transactions, but will include the GTIDs in any case. If you want to exclude or include transactions, you should use the options --exclude-gtids or --include-gtids, respectively, instead.
+2026-12-18 20:43:17 replayed 3 binlog file(s) from binlog.000003:31650875 in 7 s
+2026-12-18 20:43:17   ok    all 8 kit tables and 5 app tables exist
+2026-12-18 20:43:17   ok    there are orders
+2026-12-18 20:43:17   ok    no negative stock
+2026-12-18 20:43:17   ok    every order belongs to a customer
+2026-12-18 20:43:17   ok    the last 1000 orders: items add up to the subtotal
+2026-12-18 20:43:17   ok    every app order exists in orders
+2026-12-18 20:43:17 drill PASS: recovery took 142 s, 1211733 orders, newest change archived 0 s before the start
+exit 0
+date,backup,rto_seconds,data_loss_seconds,orders,result
+2026-12-18 20:43:17,shopdb-20261218-203734.sql.gz,142,0,1211733,PASS

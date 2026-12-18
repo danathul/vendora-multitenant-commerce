@@ -1,0 +1,20 @@
+The team's shared server (Azure, MySQL 8.0.46, buffer pool 1 GB), 18-19 December 2026
+
+Files run on both databases, in this order: app_upgrade.sql, t06_partition_events.sql, t02_indexes.sql
+                         shopdb      shopdb_full
+t06 (35 partitions)        58 s          302 s
+t02 (10 indexes)          521 s        2,168 s
+Row counts of all kit tables, and sums of orders, payments and events ids: identical before and after, in both databases.
+
+Time inside the server on shopdb_full (EXPLAIN ANALYZE, second run)
+20 newest orders of store 1               0.5 ms
+events of all stores, 7 days            163   ms
+events of store 1, 7 days                16   ms
+
+Pages on shopdb_full, API on a laptop, 72 ms network round trip to the server (third of 3 requests)
+products 370 ms | search 406 ms | customer orders 189 ms | merchant dashboard 1,112 ms
+sales 30 days 1,183 ms | sales 1 year 1,555 ms | admin stores 410 ms
+Most of this is the network: a page needs several queries, one after the other.
+
+Order flow on shopdb, 17 checks, all passed: a purchase from 2 stores becomes 2 orders, a double click makes one
+purchase, stock goes down, a cancel puts it back once, another merchant cannot touch the order, ship, deliver, cash captured.

@@ -1,0 +1,40 @@
+MySQL 8.0.46-0ubuntu0.24.04.4, shopdb_full, buffer pool 1024 MB, flush_log_at_trx_commit 1, sync_binlog 1
+target lab: 127.0.0.1:3316/shopdb_full - sampling parameters from the live data ...
+200 stores, 6,000,000 orders, 44,000,012 events. Running 21 query shapes on 8 threads for 120s ...
+
+query                          execs   t/o  err    avg ms    p95 ms    max ms   total s
+events_for_session                15    15    0   20002.2   20008.3     20008     300.0
+product_view_funnel                8     8    0   20002.7   20008.5     20009     160.0
+order_by_number                   27     0    0    5429.5    6906.4      8038     146.6
+events_by_type_store               7     7    0   20002.9   20006.2     20006     140.0
+abandoned_checkouts                3     3    0   20001.3   20002.1     20002      60.0
+recent_orders_store               32     0    0    1532.6    5657.2      5728      49.0
+store_dashboard_kpis              26     0    0    1769.2    6407.2      6690      46.0
+top_products_store                14     0    0    2763.2    9591.2      9591      38.7
+store_orders_by_status            23     0    0    1043.8    2475.6      7672      24.0
+daily_revenue_platform             4     0    0    3743.9    4042.2      4042      15.0
+order_search_by_city              10     0    0    1348.4    5534.2      5534      13.5
+customer_search_lastname           8     0    0     109.7     429.8       430       0.9
+order_items_for_order             68     0    0       6.8      23.5        35       0.5
+insert_event                      24     0    0      10.4      18.3        20       0.2
+payments_for_order                36     0    0       4.4      14.7        25       0.2
+customer_by_email                 46     0    0       2.9      11.6        14       0.1
+product_by_sku                    49     0    0       1.4      11.4        13       0.1
+order_by_id                       89     0    0       0.7       1.8         4       0.1
+store_by_slug                     34     0    0       1.0       2.7         8       0.0
+customer_order_history            27     0    0       0.8       1.5         3       0.0
+
+550 statements in 135s = 4 statements/s (client-side view; now compare with sys.statement_analysis)
+
+Ten worst statements by total time (performance_schema digests)
+ #   execs  total s  % time    avg ms    p95 ms     examined    sent no index  statement
+ 1      15    300.0    30.1   20002.0   20893.0   21,464,424       0       15  id , event_type , product_id , occurred_at FROM EVENTS WHERE session_id = ? ORDER BY occurred_at
+ 2       8    160.0    16.1   20002.7   20893.0   21,624,616       0        8  COUNT ( DISTINCTROW session_id ) FROM EVENTS WHERE product_id = ? AND event_type = ?
+ 3      27    146.6    14.7    5429.3    6918.3    6,000,000       1       27  id , store_id , STATUS , total , created_at FROM orders WHERE order_number = ?
+ 4       7    140.0    14.1   20002.8   20893.0   24,319,545       0        7  event_type , COUNT ( * ) FROM EVENTS WHERE store_id = ? AND occurred_at >= DATE_SUB ( ? , INTERVAL ? SQL_TSI_D
+ 5       3     60.0     6.0   20001.2   20893.0   23,299,494       0        3  COUNT ( * ) FROM EVENTS e WHERE e . store_id = ? AND e . event_type = ? AND e . occurred_at >= DATE_SUB ( ? , 
+ 6      32     49.0     4.9    1532.2    5754.4      157,764      20        0  id , order_number , STATUS , total , created_at FROM orders WHERE store_id = ? ORDER BY created_at DESC LIMIT 
+ 7      26     46.0     4.6    1769.3    6606.9      201,754       1        0  COUNT ( * ) , SUM ( total ) , AVG ( total ) FROM orders WHERE store_id = ? AND created_at >= DATE_SUB ( ? , IN
+ 8      14     38.7     3.9    2763.1   10000.0      179,425      10        0  p . id , p . title , SUM ( oi . quantity ) AS qty FROM orders o JOIN order_items oi ON oi . order_id = o . id 
+ 9      23     24.0     2.4    1043.4    2511.9      116,502      48        0  id , order_number , total , created_at FROM orders WHERE store_id = ? AND STATUS = ? AND created_at >= DATE_SU
+10       4     15.0     1.5    3744.0    4168.7    6,000,021      21        4  DATE ( created_at ) AS d , COUNT ( * ) AS orders_ , SUM ( total ) AS revenue FROM orders WHERE created_at >= D

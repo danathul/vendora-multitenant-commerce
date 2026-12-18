@@ -1,0 +1,191 @@
+=== events_for_session   (idx_events_session)
+SELECT id, event_type, product_id, occurred_at FROM events WHERE session_id = '5104959a7d4eef5832aeee0f171ea1f5' ORDER BY occurred_at
+--- before: 14,620 ms
+-> Sort: `events`.occurred_at  (cost=4.63e+6 rows=43.8e+6)
+    -> Filter: (`events`.session_id = '5104959a7d4eef5832aeee0f171ea1f5')  (cost=4.63e+6 rows=43.8e+6)
+        -> Table scan on events  (cost=4.63e+6 rows=43.8e+6)
+--- after: 0.31 ms
+-> Sort: `events`.occurred_at  (cost=5.5 rows=5)
+    -> Index lookup on events using idx_events_session (session_id='5104959a7d4eef5832aeee0f171ea1f5'), with index condition: (`events`.session_id = '5104959a7d4eef5832aeee0f171ea1f5')  (cost=5.5 rows=5)
+
+=== events_by_type_store   (idx_events_store_time)
+SELECT event_type, COUNT(*) FROM events WHERE store_id = 1 AND occurred_at >= DATE_SUB('2026-09-13', INTERVAL 7 DAY) GROUP BY event_type
+--- before: 15,386 ms
+-> Table scan on <temporary>
+    -> Aggregate using temporary table
+        -> Filter: ((`events`.store_id = 1) and (`events`.occurred_at >= <cache>(('2026-09-13' - interval 7 day))))  (cost=4.61e+6 rows=1.46e+6)
+            -> Table scan on events  (cost=4.61e+6 rows=43.8e+6)
+--- after: 48.1 ms
+-> Table scan on <temporary>
+    -> Aggregate using temporary table
+        -> Filter: ((`events`.store_id = 1) and (`events`.occurred_at >= <cache>(('2026-09-13' - interval 7 day))))  (cost=27201 rows=134360)
+            -> Covering index range scan on events using idx_events_store_time over (store_id = 1 AND '2026-09-06 00:00:00.000' <= occurred_at)  (cost=27201 rows=134360)
+
+=== abandoned_checkouts   (idx_events_store_time)
+SELECT COUNT(*) FROM events e WHERE e.store_id = 1 AND e.event_type = 'checkout_started' AND e.occurred_at >= DATE_SUB('2026-09-13', INTERVAL 7 DAY) AND NOT EXISTS (SELECT 1 FROM events x WHERE x.session_id = e.session_id AND x.event_type = 'order_placed')
+--- before: 16,437 ms
+-> Aggregate: count(0)  (cost=4.88e+6 rows=1)
+    -> Nested loop antijoin  (cost=4.85e+6 rows=272509)
+        -> Filter: ((e.event_type = 'checkout_started') and (e.store_id = 1) and (e.occurred_at >= <cache>(('2026-09-13' - interval 7 day))))  (cost=4.62e+6 rows=208549)
+            -> Table scan on e  (cost=4.62e+6 rows=43.8e+6)
+        -> Filter: (x.event_type = 'order_placed')  (cost=1.31 rows=1.31)
+            -> Covering index lookup on x using idx_events_session (session_id=e.session_id, event_type='order_placed')  (cost=1.31 rows=1.31)
+--- after: 89.3 ms
+-> Aggregate: count(0)  (cost=213062 rows=1)
+    -> Nested loop antijoin  (cost=195710 rows=173523)
+        -> Index range scan on e using idx_events_store_time over (store_id = 1 AND '2026-09-06 00:00:00.000' <= occurred_at AND 'checkout_started' <= event_type), with index condition: ((e.event_type = 'checkout_started') and (e.store_id = 1) and (e.occurred_at >= <cache>(('2026-09-13' - interval 7 day))))  (cost=159070 rows=134360)
+        -> Filter: (x.event_type = 'order_placed')  (cost=1.3 rows=1.29)
+            -> Covering index lookup on x using idx_events_session (session_id=e.session_id, event_type='order_placed')  (cost=1.3 rows=1.29)
+
+=== product_view_funnel   (idx_events_product)
+SELECT COUNT(DISTINCT session_id) FROM events WHERE product_id = 1 AND event_type = 'product_view'
+--- before: 17,504 ms
+-> Aggregate: count(distinct `events`.session_id)  (cost=4.67e+6 rows=1)
+    -> Filter: ((`events`.event_type = 'product_view') and (`events`.product_id = 1))  (cost=4.6e+6 rows=623768)
+        -> Table scan on events  (cost=4.6e+6 rows=43.7e+6)
+--- after: 105 ms
+-> Aggregate: count(distinct `events`.session_id)  (cost=36632 rows=1)
+    -> Filter: (`events`.event_type = 'product_view')  (cost=19794 rows=168386)
+        -> Covering index lookup on events using idx_events_product (product_id=1, event_type='product_view')  (cost=19794 rows=168386)
+
+=== order_by_number   (uq_orders_number)
+SELECT id, order_number, status, total, created_at FROM orders WHERE order_number = 'S001-00000001'
+--- before: 1,559 ms
+-> Filter: (orders.order_number = 'S001-00000001')  (cost=607347 rows=596096)
+    -> Table scan on orders  (cost=607347 rows=5.96e+6)
+--- after: 0.44 ms
+-> Rows fetched before execution  (cost=0..0 rows=1)
+
+=== recent_orders_store   (idx_orders_store_created)
+SELECT id, order_number, status, total, created_at FROM orders WHERE store_id = 1 ORDER BY created_at DESC LIMIT 20
+--- before: 2,058 ms
+-> Limit: 20 row(s)  (cost=176771 rows=20)
+    -> Sort: orders.created_at DESC, limit input to 20 row(s) per chunk  (cost=176771 rows=1.43e+6)
+        -> Index lookup on orders using fk_orders_store (store_id=1)  (cost=176771 rows=1.43e+6)
+--- after: 1.5 ms
+-> Limit: 20 row(s)  (cost=204573 rows=20)
+    -> Index lookup on orders using idx_orders_store_created (store_id=1) (reverse)  (cost=204573 rows=1.56e+6)
+
+=== store_dashboard_kpis   (idx_orders_store_created)
+SELECT COUNT(*), SUM(total), AVG(total) FROM orders WHERE store_id = 1 AND created_at >= DATE_SUB('2026-09-13', INTERVAL 30 DAY)
+--- before: 1,584 ms
+-> Aggregate: count(0), sum(orders.total), avg(orders.total)  (cost=129089 rows=1)
+    -> Filter: (orders.created_at >= <cache>(('2026-09-13' - interval 30 day)))  (cost=81421 rows=476680)
+        -> Index lookup on orders using fk_orders_store (store_id=1)  (cost=81421 rows=1.43e+6)
+--- after: 12.5 ms
+-> Aggregate: count(0), sum(orders.total), avg(orders.total)  (cost=23469 rows=1)
+    -> Filter: ((orders.store_id = 1) and (orders.created_at >= <cache>(('2026-09-13' - interval 30 day))))  (cost=15746 rows=77224)
+        -> Covering index range scan on orders using idx_orders_store_created over (store_id = 1 AND '2026-08-14 00:00:00' <= created_at)  (cost=15746 rows=77224)
+
+=== top_products_store   (idx_orders_store_created)
+SELECT p.id, p.title, SUM(oi.quantity) AS qty FROM orders o JOIN order_items oi ON oi.order_id = o.id JOIN products p ON p.id = oi.product_id WHERE o.store_id = 1 AND o.created_at >= DATE_SUB('2026-09-13', INTERVAL 30 DAY) GROUP BY p.id, p.title ORDER BY qty DESC LIMIT 10
+--- before: 2,169 ms
+-> Limit: 10 row(s)
+    -> Sort: qty DESC, limit input to 10 row(s) per chunk
+        -> Table scan on <temporary>
+            -> Aggregate using temporary table
+                -> Nested loop inner join  (cost=2.5e+6 rows=1.14e+6)
+                    -> Nested loop inner join  (cost=1.29e+6 rows=1.14e+6)
+                        -> Filter: (o.created_at >= <cache>(('2026-09-13' - interval 30 day)))  (cost=81421 rows=476680)
+                            -> Index lookup on o using fk_orders_store (store_id=1)  (cost=81421 rows=1.43e+6)
+                        -> Index lookup on oi using fk_items_order (order_id=o.id)  (cost=2.29 rows=2.38)
+                    -> Single-row index lookup on p using PRIMARY (id=oi.product_id)  (cost=0.966 rows=1)
+--- after: 534 ms
+-> Limit: 10 row(s)
+    -> Sort: qty DESC, limit input to 10 row(s) per chunk
+        -> Table scan on <temporary>
+            -> Aggregate using temporary table
+                -> Nested loop inner join  (cost=407170 rows=184091)
+                    -> Nested loop inner join  (cost=210997 rows=184091)
+                        -> Filter: ((o.store_id = 1) and (o.created_at >= <cache>(('2026-09-13' - interval 30 day))))  (cost=15746 rows=77224)
+                            -> Covering index range scan on o using idx_orders_store_created over (store_id = 1 AND '2026-08-14 00:00:00' <= created_at)  (cost=15746 rows=77224)
+                        -> Index lookup on oi using fk_items_order (order_id=o.id)  (cost=2.29 rows=2.38)
+                    -> Single-row index lookup on p using PRIMARY (id=oi.product_id)  (cost=0.966 rows=1)
+
+=== app: merchant orders page   (idx_orders_store_created)
+SELECT * FROM orders WHERE store_id = 1 AND tenant_id = (SELECT tenant_id FROM stores WHERE id = 1) ORDER BY created_at DESC, id DESC LIMIT 50
+--- before: 1,997 ms
+-> Limit: 50 row(s)  (cost=48055 rows=50)
+    -> Sort: orders.created_at DESC, orders.id DESC, limit input to 50 row(s) per chunk  (cost=48055 rows=1.43e+6)
+        -> Filter: (orders.tenant_id = (select #2))  (cost=48055 rows=1.43e+6)
+            -> Index lookup on orders using fk_orders_store (store_id=1)  (cost=48055 rows=1.43e+6)
+            -> Select #2 (subquery in condition; run only once)
+                -> Rows fetched before execution  (cost=0..0 rows=1)
+--- after: 1.9 ms
+-> Limit: 50 row(s)  (cost=64866 rows=50)
+    -> Filter: (orders.tenant_id = (select #2))  (cost=64866 rows=155649)
+        -> Index lookup on orders using idx_orders_store_created (store_id=1) (reverse)  (cost=64866 rows=1.56e+6)
+        -> Select #2 (subquery in condition; run only once)
+            -> Rows fetched before execution  (cost=0..0 rows=1)
+
+=== store_orders_by_status   (idx_orders_store_status)
+SELECT id, order_number, status, total, created_at FROM orders WHERE store_id = 1 AND status = 'pending' AND created_at >= DATE_SUB('2026-09-13', INTERVAL 60 DAY) ORDER BY created_at DESC LIMIT 50
+--- before: 1.6 ms
+-> Limit: 50 row(s)  (cost=87163 rows=50)
+    -> Index range scan on orders using idx_orders_store_created over (store_id = 1 AND '2026-07-15 00:00:00' <= created_at) (reverse), with index condition: ((orders.`status` = 'pending') and (orders.store_id = 1) and (orders.created_at >= <cache>(('2026-09-13' - interval 60 day))))  (cost=87163 rows=154200)
+--- after: 1.2 ms
+-> Limit: 50 row(s)  (cost=1975 rows=50)
+    -> Index range scan on orders using idx_orders_store_status over (store_id = 1 AND status = 'pending' AND '2026-07-15 00:00:00' <= created_at) (reverse), with index condition: ((orders.`status` = 'pending') and (orders.store_id = 1) and (orders.created_at >= <cache>(('2026-09-13' - interval 60 day))))  (cost=1975 rows=3019)
+
+=== order_search_by_city   (idx_orders_store_city)
+SELECT id, order_number, status, total, created_at FROM orders WHERE store_id = 1 AND shipping_city = 'East Danielmouth' ORDER BY created_at DESC LIMIT 50
+--- before: 67.3 ms
+-> Limit: 50 row(s)  (cost=76862 rows=50)
+    -> Filter: (orders.shipping_city = 'East Danielmouth')  (cost=76862 rows=155649)
+        -> Index lookup on orders using idx_orders_store_created (store_id=1) (reverse)  (cost=76862 rows=1.56e+6)
+--- after: 0.84 ms
+-> Limit: 50 row(s)  (cost=823 rows=50)
+    -> Index lookup on orders using idx_orders_store_city (store_id=1, shipping_city='East Danielmouth') (reverse)  (cost=823 rows=1224)
+
+=== daily_revenue_platform   (idx_orders_created)
+SELECT DATE(created_at) AS d, COUNT(*), SUM(total) FROM orders WHERE created_at >= DATE_SUB('2026-09-13', INTERVAL 30 DAY) AND status IN ('paid','fulfilled','shipped','delivered') GROUP BY d ORDER BY d
+--- before: 1,212 ms
+-> Sort: d
+    -> Table scan on <temporary>
+        -> Aggregate using temporary table
+            -> Filter: ((orders.created_at >= <cache>(('2026-09-13' - interval 30 day))) and (orders.`status` in ('paid','fulfilled','shipped','delivered')))  (cost=622551 rows=993768)
+                -> Index scan on orders using idx_orders_store_created  (cost=622551 rows=5.96e+6)
+--- after: 196 ms
+-> Sort: d
+    -> Table scan on <temporary>
+        -> Aggregate using temporary table
+            -> Filter: ((orders.created_at >= <cache>(('2026-09-13' - interval 30 day))) and (orders.`status` in ('paid','fulfilled','shipped','delivered')))  (cost=124407 rows=307268)
+                -> Covering index range scan on orders using idx_orders_created over ('2026-08-14 00:00:00' <= created_at AND 'paid' <= status)  (cost=124407 rows=614536)
+
+=== customer_search_lastname   (idx_customers_store_lastname)
+SELECT id, email, first_name, last_name FROM customers WHERE store_id = 1 AND last_name LIKE 'Smi%' LIMIT 20
+--- before: 5.3 ms
+-> Limit: 20 row(s)  (cost=35892 rows=20)
+    -> Filter: (customers.last_name like 'Smi%')  (cost=35892 rows=50621)
+        -> Index lookup on customers using uq_customers_store_email (store_id=1)  (cost=35892 rows=455634)
+--- after: 0.76 ms
+-> Limit: 20 row(s)  (cost=1822 rows=20)
+    -> Index range scan on customers using idx_customers_store_lastname over (store_id = 1 AND 'Smi' <= last_name <= 'Smi????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????'), with index condition: ((customers.store_id = 1) and (customers.last_name like 'Smi%'))  (cost=1822 rows=4048)
+
+=== refunds_report (tenant_id)   (idx_payments_status_created)
+SELECT tenant_id, COUNT(*) AS n, SUM(amount) AS refunded FROM payments WHERE status = 'refunded' AND created_at >= DATE_SUB('2026-09-13', INTERVAL 90 DAY) GROUP BY tenant_id ORDER BY refunded DESC LIMIT 20
+--- before: 1,361 ms
+-> Limit: 20 row(s)
+    -> Sort: refunded DESC, limit input to 20 row(s) per chunk
+        -> Table scan on <temporary>
+            -> Aggregate using temporary table
+                -> Filter: ((payments.`status` = 'refunded') and (payments.created_at >= <cache>(('2026-09-13' - interval 90 day))))  (cost=587342 rows=483027)
+                    -> Table scan on payments  (cost=587342 rows=5.8e+6)
+--- after: 14.1 ms
+-> Limit: 20 row(s)
+    -> Sort: refunded DESC, limit input to 20 row(s) per chunk
+        -> Table scan on <temporary>
+            -> Aggregate using temporary table
+                -> Filter: ((payments.`status` = 'refunded') and (payments.created_at >= <cache>(('2026-09-13' - interval 90 day))))  (cost=10600 rows=52232)
+                    -> Covering index range scan on payments using idx_payments_status_created over (status = 'refunded' AND '2026-06-15 00:00:00' <= created_at)  (cost=10600 rows=52232)
+
+=== customer_order_history   (idx_orders_customer_created)
+SELECT id, order_number, status, total, created_at FROM orders WHERE customer_id = 1454914 ORDER BY created_at DESC LIMIT 20
+--- before: 0.30 ms
+-> Limit: 20 row(s)  (cost=6.6 rows=6)
+    -> Sort: orders.created_at DESC, limit input to 20 row(s) per chunk  (cost=6.6 rows=6)
+        -> Index lookup on orders using fk_orders_customer (customer_id=1454914)  (cost=6.6 rows=6)
+--- after: 0.33 ms
+-> Limit: 20 row(s)  (cost=5.15 rows=6)
+    -> Index lookup on orders using idx_orders_customer_created (customer_id=1454914) (reverse)  (cost=5.15 rows=6)
+

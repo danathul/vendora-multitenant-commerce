@@ -1,0 +1,18 @@
+MySQL 8.0.46-0ubuntu0.24.04.4, shopdb_full, buffer pool 1024 MB, flush_log_at_trx_commit 1, sync_binlog 1
+
+sql/t06_partition_events.sql ran in 856 s; events: 10,364 -> 14,876 MB
+
+query                           plain ms    rows read  partitioned ms    rows read  partitions
+all stores, last 7 days            8,579   44,005,337             590      933,543    11 of 35
+all stores, one month             18,410   44,005,337           3,341    2,153,302     1 of 35
+same month with a function        23,156   44,005,337          60,244   44,005,337    35 of 35
+store 1, last 7 days                46.8       65,348            39.6       65,348    11 of 35
+one session, no date                0.48            5            0.78            5    35 of 35
+one session, with its day           0.30            5            0.43            5     1 of 35
+
+Removing the oldest month, 2024-09 (1,081,785 rows)
+  DELETE, measured on 100,000 rows: 29,945 rows/s -> about 36 s for the month
+  EXCHANGE PARTITION, moves the month to its own table: 0.06 s, 1,081,785 rows moved
+
+The next month
+  CALL app_events_add_month(): p2027_06 -> p2027_07 in 0.19 s

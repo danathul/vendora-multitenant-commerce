@@ -1,0 +1,25 @@
+== last100
+  sold=100 sold_out=220 errors=0 stock_left=0 (156 attempts/s)
+  PASS  100 units: exactly 100 orders, stock 0
+  PASS  no request failed with a server error
+
+All checks passed
+== mixed
+  checkouts=178 cancels=356 per_s=67 p50=136ms p95=205ms
+  PASS  no checkout or cancel failed
+  PASS  every cancel put its stock back (100000, 100000, 100000, 100000, 100000)
+
+All checks passed
+== edit
+  sold=20, then the merchant saved a new price: HTTP 200, stock=1000
+  FAIL  the save did not overwrite the sold units
+  two edits of the same version: HTTP 200 and 200
+  FAIL  one edit wins, the other gets 409
+
+2 check(s) FAILED
+== doubleclick
+  5 clicks: HTTP 200,200,200,200,200 stock=49
+  PASS  5 identical requests made exactly one purchase
+  PASS  every click got the same order back
+
+All checks passed

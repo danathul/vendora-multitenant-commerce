@@ -1,0 +1,18 @@
+Any order: checkout locks low then high, cancel locks high then low
+    checkout: UPDATE product low  -> ok
+    cancel  : UPDATE product high -> ok
+    checkout: UPDATE product high -> WAITS
+    cancel  : UPDATE product low  -> ERROR 1213: Deadlock found when trying to get lock; try restarting transaction
+    deadlocks: 1 (victim: cancel)
+    InnoDB's report saved to docs/results/T05-innodb-status.txt
+
+Fixed order: both lock the lower product id first
+    checkout: UPDATE product low  -> ok
+    cancel  : UPDATE product low  -> WAITS
+    checkout: UPDATE product high -> ok
+    checkout: COMMIT, releases its locks
+    cancel  : continues  -> 1 row
+    cancel  : UPDATE product high -> ok
+    deadlocks: 0
+
+PASS: the order alone removed the deadlock

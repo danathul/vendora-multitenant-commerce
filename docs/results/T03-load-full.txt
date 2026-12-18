@@ -1,0 +1,96 @@
+main is up on 127.0.0.1:3316
+== full: loading data-full/ into database shopdb_full
+== schema
+== data (the slow part: ~2 min for lab, 15-40 min for full)
+Table	Op	Msg_type	Msg_text
+shopdb_full.tenants	analyze	status	OK
+shopdb_full.stores	analyze	status	OK
+shopdb_full.products	analyze	status	OK
+shopdb_full.customers	analyze	status	OK
+shopdb_full.orders	analyze	status	OK
+shopdb_full.order_items	analyze	status	OK
+shopdb_full.payments	analyze	status	OK
+shopdb_full.events	analyze	status	OK
+== loaded in 539s
+== verify
++-------------+----------+
+| tbl         | rows_    |
++-------------+----------+
+| tenants     |      180 |
+| stores      |      200 |
+| products    |    60001 |
+| customers   |  1500001 |
+| orders      |  6000000 |
+| order_items | 14395922 |
+| payments    |  5975940 |
+| events      | 43999992 |
++-------------+----------+
++----------+---------------------------------------+---------+-------------------+
+| store_id | name                                  | orders_ | pct_of_all_orders |
++----------+---------------------------------------+---------+-------------------+
+|        1 | Rodriguez Figueroa and Sanchez Market |  719310 |             11.99 |
+|        2 | Doyle Ltd Shop                        |  307900 |              5.13 |
+|        3 | Mcclain Miller and Henderson Store    |  301488 |              5.02 |
+|        4 | Davis and Sons Shop                   |  248119 |              4.14 |
+|        5 | Guzman Hoffman and Baldwin Outlet     |  176389 |              2.94 |
+|        6 | Gardner Robinson and Lawrence Online  |  164531 |              2.74 |
+|        7 | Blake and Sons Outlet                 |  147593 |              2.46 |
+|        8 | Henderson Ramirez and Lewis Outlet    |  137216 |              2.29 |
+|        9 | Garcia-James Online                   |  132799 |              2.21 |
+|       10 | Abbott-Munoz Outlet                   |  124244 |              2.07 |
++----------+---------------------------------------+---------+-------------------+
++---------------------+---------------------+----------------+
+| first_order         | last_order          | orders_per_day |
++---------------------+---------------------+----------------+
+| 2024-09-01 00:00:22 | 2026-09-12 23:59:49 |      8097.1660 |
++---------------------+---------------------+----------------+
++-----------+---------+------+
+| status    | n       | pct  |
++-----------+---------+------+
+| delivered | 3407133 | 56.8 |
+| shipped   |  862828 | 14.4 |
+| paid      |  624760 | 10.4 |
+| fulfilled |  502982 |  8.4 |
+| cancelled |  293634 |  4.9 |
+| refunded  |  175851 |  2.9 |
+| pending   |  132812 |  2.2 |
++-----------+---------+------+
++-------------+--------------------------+----------------+------------+
+| TABLE_NAME  | INDEX_NAME               | columns_       | NON_UNIQUE |
++-------------+--------------------------+----------------+------------+
+| customers   | PRIMARY                  | id             |          0 |
+| customers   | uq_customers_store_email | store_id,email |          0 |
+| events      | PRIMARY                  | id             |          0 |
+| order_items | fk_items_order           | order_id       |          1 |
+| order_items | fk_items_product         | product_id     |          1 |
+| order_items | PRIMARY                  | id             |          0 |
+| orders      | fk_orders_customer       | customer_id    |          1 |
+| orders      | fk_orders_store          | store_id       |          1 |
+| orders      | PRIMARY                  | id             |          0 |
+| payments    | fk_payments_order        | order_id       |          1 |
+| payments    | PRIMARY                  | id             |          0 |
+| products    | PRIMARY                  | id             |          0 |
+| products    | uq_products_store_sku    | store_id,sku   |          0 |
+| stores      | fk_stores_tenant         | tenant_id      |          1 |
+| stores      | PRIMARY                  | id             |          0 |
+| stores      | uq_stores_slug           | slug           |          0 |
+| tenants     | PRIMARY                  | id             |          0 |
++-------------+--------------------------+----------------+------------+
++-------------+----------+----------+----------+
+| TABLE_NAME  | est_rows | total_mb | index_mb |
++-------------+----------+----------+----------+
+| events      | 43799706 |     4254 |        0 |
+| order_items | 13980486 |     1721 |      837 |
+| orders      |  5960963 |     1035 |      332 |
+| payments    |  5796909 |      752 |      274 |
+| customers   |  1494343 |      286 |      115 |
+| products    |    59749 |        9 |        3 |
+| stores      |      200 |        0 |        0 |
+| tenants     |      180 |        0 |        0 |
++-------------+----------+----------+----------+
+status
+app tables ready
+
+real	10m10.862s
+user	0m1.779s
+sys	0m5.126s

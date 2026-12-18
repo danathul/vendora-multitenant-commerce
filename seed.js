@@ -49,12 +49,19 @@ for (;;) {
     method: "POST",
     headers: { "Content-Type": "application/x-ndjson" },
     body,
-  });
-  if (!r.ok || (await r.json()).errors) throw Error("Search indexing failed");
+  }).catch(() => null);
+  if (!r?.ok || (await r.json()).errors) {
+    console.warn(
+      "Elasticsearch did not take the products: search will use MySQL's FULLTEXT index.",
+    );
+    break;
+  }
   last = batch.at(-1).id;
   total += batch.length;
   process.stdout.write(`\rIndexed ${total} products`);
 }
-await fetch(elastic + "/vendora-products/_refresh", { method: "POST" });
+await fetch(elastic + "/vendora-products/_refresh", { method: "POST" }).catch(
+  () => {},
+);
 await db.$disconnect();
 console.log("\nSeed complete. Demo password: VendoraDemo2026!");

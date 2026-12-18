@@ -1,0 +1,8 @@
+MySQL 8.0.46-0ubuntu0.24.04.4, shopdb_full, buffer pool 1024 MB, flush_log_at_trx_commit 1, sync_binlog 1
+200,000 rows in batches of 1000, one COMMIT per batch
+
+table     secondary indexes    rows/s  redo MB
+orders                    0    65,703       40
+orders                    5    26,900       85
+events                    0    70,092       34
+events                    3    32,902       72

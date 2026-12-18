@@ -1,0 +1,35 @@
+1. Full backup while orders keep coming
+    2026-12-18 20:38:03 full backup shopdb-20261218-203734.sql.gz: 377M, 29 s, binlog binlog.000003 31650875
+    7379 orders were placed during the backup; the slowest took 88 ms
+2. More orders, then the mistake
+    2026-12-18 20:38:07 binlog: 3 file(s) copied, archive ends at binlog.000003
+    UPDATE products SET price = 0 WHERE store_id = 2: 312 products now cost 0.00
+3. The shop keeps selling after the mistake
+    2026-12-18 20:38:09 binlog: 1 file(s) copied, archive ends at binlog.000004
+4. Find it, and restore to just before it on a second server
+    START (restore.sh --before)        TIME             KIND      ROWS
+    binlog.000004:157                  261218 20:38:07  UPDATE    312
+    binlog.000004:100003               261218 20:38:08  UPDATE    1
+    binlog.000004:100847               261218 20:38:08  UPDATE    1
+    binlog.000004:101691               261218 20:38:08  UPDATE    1
+    binlog.000004:102535               261218 20:38:08  UPDATE    1
+    binlog.000004:103379               261218 20:38:08  UPDATE    1
+    binlog.000004:104223               261218 20:38:08  UPDATE    1
+    binlog.000004:105067               261218 20:38:08  UPDATE    1
+    binlog.000004:105911               261218 20:38:08  UPDATE    1
+    binlog.000004:106755               261218 20:38:08  UPDATE    1
+    binlog.000004:107599               261218 20:38:08  UPDATE    1
+    binlog.000004:108443               261218 20:38:08  UPDATE    1
+    binlog.000004:109287               261218 20:38:08  UPDATE    1
+    binlog.000004:110131               261218 20:38:08  UPDATE    1
+    binlog.000004:110975               261218 20:38:08  UPDATE    1
+    2026-12-18 20:40:23 restored shopdb-20261218-203734.sql.gz in 129 s
+    2026-12-18 20:40:30 replayed 2 binlog file(s) from binlog.000003:31650875 up to binlog.000004:157 in 7 s
+  PASS  restored prices = prices before the mistake
+  PASS  restored orders = every order up to the mistake (count, last id, total)
+5. Repair the live server with the restored prices
+  PASS  live prices are correct again
+  PASS  no order placed after the mistake was lost
+    from finding the mistake to repaired: 142 s
+
+PASS

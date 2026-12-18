@@ -1,0 +1,9 @@
+events, lab data (8.8 M rows): does the order of T02 and T06 matter?
+1. indexes, then partitions
+   134 s
+   149 s
+   data MB, index MB: 864	2194
+2. partitions, then indexes
+   partitions 39 s
+   indexes 180 s
+   data MB, index MB: 864	1397

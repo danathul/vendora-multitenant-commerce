@@ -1,0 +1,8 @@
+# Vendora backups. Install with: crontab -e   (replace /path/to/vendora; first create ~/vendora-backups)
+# cron must be running: on Ubuntu / WSL `sudo service cron start`; WSL runs it only while WSL is open.
+# Errors go to the log; a job that is still running is never started twice.
+# 02:00 every night: full backup. Every 5 minutes: binlog (= the RPO). Sunday 04:00: restore drill.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+0 2 * * *    bash /path/to/vendora/ops/backup/full.sh   >> $HOME/vendora-backups/backup.log 2>&1
+*/5 * * * *  bash /path/to/vendora/ops/backup/binlog.sh >> $HOME/vendora-backups/backup.log 2>&1
+0 4 * * 0    bash /path/to/vendora/ops/backup/drill.sh  >> $HOME/vendora-backups/backup.log 2>&1

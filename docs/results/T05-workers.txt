@@ -1,0 +1,6 @@
+MySQL 8.0.46-0ubuntu0.24.04.4: 8 workers, 8 s per run
+
+version                          commits   1213  1205  failed  commits/s  p95 ms  stock
+before: any order, no retry          329   1479     0    1479         41      69  correct
+any order + retry                    437    774     0      81         53     309  correct
+after: sorted ids + retry            544      0     0       0         66     126  correct
