@@ -1,0 +1,8 @@
+tables_count
+17
+partitions_count
+35
+routines_count
+1
+event_count
+1
