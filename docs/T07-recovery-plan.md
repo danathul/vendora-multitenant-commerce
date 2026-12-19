@@ -25,8 +25,17 @@ The 5-minute RPO after a lost disk is only true when `OFFSITE_DIR` points to **a
 | What | How | When | Kept |
 | --- | --- | --- | --- |
 | Full `shopdb` | `ops/backup/full.sh`: the kit's `mysqldump --single-transaction` plus the binlog position, a completeness check and a SHA-256 | Every night 02:00 | 7 days, and always the 2 newest |
+| Full `shopdb_full` | The same script with `BACKUP_DB=shopdb_full` | Every night, right after `shopdb` | Only the newest, to save disk space |
 | Every change since | `ops/backup/binlog.sh`: closes the binlog and copies it | Every 5 minutes | As long as a full backup needs it |
 | Proof that it works | `ops/backup/drill.sh`: restores into a throwaway server and checks the data | Sunday 04:00 | `drill-log.csv` |
+
+Both databases share one binlog archive. A binlog is deleted only when **no** full backup of either database
+needs it. Before writing, `full.sh` and `drill.sh` check the disk and refuse if less than 3 GB would stay
+free (`MIN_FREE_GB`), because a full disk stops MySQL itself.
+
+With one copy of `shopdb_full`, a mistake there can be undone only back to last night. With more space, set
+`KEEP_COPIES=2`. A drill of `shopdb_full` needs room for a whole second copy of the database, so the
+weekly drill restores `shopdb`.
 
 Not in the backup: MySQL users (create them again with the kit's `setup.sh` and `create-user.sh`),
 Elasticsearch (rebuilt by `npm run seed`), Redis (carts and logins are lost: customers sign in again).
@@ -39,7 +48,9 @@ is not in the binlog and cannot be replayed.
 ```bash
 mysql -uroot -p < sql/t05_t07_server_settings.sql
 ops/backup/create-user.sh 127.0.0.1 3306 -uroot -p    # read-only user, random password in ~/.vendora-backup.cnf
+BACKUP_DB=shopdb_full ops/backup/create-user.sh 127.0.0.1 3306 -uroot -p    # same user, second database
 ops/backup/full.sh
+BACKUP_DB=shopdb_full KEEP_DAYS=0 KEEP_COPIES=1 ops/backup/full.sh
 crontab -e                                            # paste ops/backup/crontab.example
 ```
 
@@ -80,6 +91,9 @@ We tested each of these cases.
 
 **Restore drill:** PASS in 142 s before the T02 indexes (`T07-drill.txt`) and in 261 s with the final schema
 (`T07-drill-final.txt`), all 6 data checks correct both times.
+
+**Two databases, one archive:** tested on a tiny server with both databases. Each restored from its own full
+backup plus the shared binlogs, with no change lost.
 
 **Crash test** (`T07-crash-test.txt`): setting 1 lost 0 orders, 2 lost 0, 0 lost 16.
 Details in [T04-transactions.md](T04-transactions.md), section 4.
