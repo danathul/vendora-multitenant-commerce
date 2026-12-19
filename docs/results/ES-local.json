@@ -1,0 +1,17 @@
+{
+  "start": "2026-12-19T11:31:02.000Z",
+  "before": 9,
+  "after": 10,
+  "id": 42,
+  "sku": "sku42",
+  "title": "Ceramic mug 42",
+  "log": {
+    "method": "GET",
+    "path": "/api/products",
+    "status": 200,
+    "ms": 76,
+    "time": "2026-12-19T11:31:02.092Z"
+  },
+  "products": 1006,
+  "events": 652
+}
