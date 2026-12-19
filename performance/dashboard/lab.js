@@ -13,8 +13,8 @@ const tabs=[...nav.children];
 function show(n){
  tabs.forEach((b,i)=>b.classList.toggle('active',i===n));
  const full=n===4;
- $('.title small').textContent=full?'Stage 2   /   shopdb_full   /   Team replay · WSL2':'Stage 1   /   Dana · shopdb   /   12 Dec 2026';
- $('footer').textContent=full?'Team snapshot · docs/T01-T02-tuning-report.md · docs/results/T03-sizes-full.txt':'Dana · MySQL 8.0.46 · Tuning.md + tax.json · Recorded locally for offline review';
+ $('.title small').textContent=full?'Stage 2   /   shopdb_full   /   Team replay · WSL2':'Stage 1   /   shopdb   /   12 Dec 2026';
+ $('footer').textContent=full?'Team snapshot · docs/T01-T02-tuning-report.md · docs/results/T03-sizes-full.txt':'MySQL 8.0.46 · Tuning.md + tax.json · Recorded locally for offline review';
  $('#export').hidden=full;
  $('#metrics').innerHTML=[['Stores','200','#eee9ff','#9778eb'],['Orders',full?'6,000,000':'1,200,006','#def6ee','#42bb98'],['Events',full?'43,999,992':'8,800,035','#ffeade','#f19869'],['Timeouts',full?'33 → 0':'9 → 0','#e4eeff','#668de6']].map(([s,v,b,c],i)=>`<article style="--bg:${b}">${s}<b>${v}</b><svg aria-hidden="true" viewBox="0 0 120 74" fill="none" stroke="${c}">${Array.from({length:13},(_,j)=>`<path d="M0 90 Q45 ${80-j*5} 70 ${60-j*2} T128 ${10+j*5}"/>`).join('')}</svg></article>`).join('');
  [reads,explore,writes,partitions,large][n]();
@@ -79,7 +79,7 @@ function large(){
  view.innerHTML=`<section><h2>Team benchmark · shopdb_full</h2><p>49,999,992 orders and events combined · 8 threads · 120 seconds · MySQL 8.0.46 on WSL2</p>
  ${pair(tile('Before · statements/s','4'),tile('After · statements/s','817'))}
  ${pair(tile('20 s timeouts','33 of 550'),tile('20 s timeouts','0 of 102,160'))}
- <p>Stage 2 used a different machine and the final index set. Compare results within each stage. The first four tabs show Dana’s Stage 1 experiments.</p></section>`;
+ <p>Stage 2 used a different machine and the final index set. Compare results within each stage. The first four tabs show the Stage 1 experiments.</p></section>`;
 }
 $('#export').onclick=()=>{
  const a=document.createElement('a');
