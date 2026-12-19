@@ -4,12 +4,17 @@
 # writes one line to drill-log.csv and deletes the server. The live server is not touched.
 #
 #   ops/backup/drill.sh [MAX_RTO_SECONDS]        default 3600; exit code 1 = the drill failed
+#   BACKUP_DB=shopdb_full ops/backup/drill.sh  needs free space for a whole second copy
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 source "$here/common.sh"
 max="${1:-3600}"
 mkdir -p "$BACKUP_DIR"; only_one drill
 lab="$here/../lab.sh"; name=drill; port="${DRILL_PORT:-3317}"
+# The restored copy is as big as the live database. (If the live server is gone, nobody can tell: go on.)
+size="$(src -e "SELECT CAST(COALESCE(SUM(data_length + index_length), 0) * 1.2 AS UNSIGNED) FROM information_schema.tables WHERE table_schema = '$BACKUP_DB'" 2>/dev/null || echo 0)"
+mkdir -p "${LAB_HOME:-$HOME/vendora-lab}"
+need_space "${LAB_HOME:-$HOME/vendora-lab}" "$size" "a restore drill of $BACKUP_DB"
 bash "$lab" destroy "$name" >/dev/null
 begin=$(date +%s)
 bash "$lab" start "$name" "$port"

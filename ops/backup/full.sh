@@ -2,6 +2,7 @@
 # Full backup: one consistent snapshot, taken while the shop keeps selling.
 #
 #   ops/backup/full.sh
+#   BACKUP_DB=shopdb_full KEEP_DAYS=0 KEEP_COPIES=1 ops/backup/full.sh    a second database
 #
 # --single-transaction reads an InnoDB snapshot (REPEATABLE READ), so checkouts are not blocked.
 # --source-data=2 writes the binlog position of that snapshot into the dump: point-in-time
@@ -12,6 +13,14 @@ need_source; only_one full
 
 log_bin="$(src -e 'SELECT @@log_bin')" || die "cannot log in with $BACKUP_CNF"
 [ "$log_bin" = 1 ] || die "the binary log is off: no point-in-time recovery"
+# Expected size: the last backup + 20%; the first time, a third of the data (gzip does better than that).
+previous="$(latest_full)"
+if [ -n "$previous" ]; then
+  expected=$(( $(stat -c %s "$previous") * 12 / 10 ))
+else
+  expected="$(src -e "SELECT CAST(COALESCE(SUM(data_length), 0) / 3 AS UNSIGNED) FROM information_schema.tables WHERE table_schema = '$BACKUP_DB'")"
+fi
+need_space "$FULL_DIR" "$expected" "a full backup of $BACKUP_DB"
 stamp="$(date +%Y%m%d-%H%M%S)"
 out="$FULL_DIR/$BACKUP_DB-$stamp.sql.gz"
 trap 'rm -f -- "${out:?}.part"' EXIT
@@ -31,16 +40,16 @@ mv "$out.part" "$out"
 offsite full "$out" "$out.binlog" "$out.sha256"
 log "full backup $(basename "$out"): $(du -h "$out" | cut -f1), $(( $(date +%s) - start )) s, binlog $(cat "$out.binlog")"
 
-# Retention: only after a good new backup, and never the 2 newest.
-fulls | head -n -2 | while read -r f; do
-  if [ -n "$(find "$f" -mtime "+$KEEP_DAYS")" ]; then
+# Retention: only after a good new backup, and never the newest KEEP_COPIES.
+fulls | head -n "-$KEEP_COPIES" | while read -r f; do
+  if [ "$KEEP_DAYS" = 0 ] || [ -n "$(find "$f" -mtime "+$KEEP_DAYS")" ]; then
     rm -f -- "${f:?}" "${f:?}.sha256" "${f:?}.binlog"
     log "deleted old backup $(basename "$f")"
   fi
 done
-# Binlogs older than the oldest full backup can never be replayed.
-oldest="$(fulls | head -1)"
-first="$(cut -d' ' -f1 "$oldest.binlog")"
+# Binlogs older than the oldest full backup can never be replayed. The archive serves every database
+# of this server, so the oldest backup of ANY of them counts, not only of $BACKUP_DB.
+first="$(cat "$FULL_DIR"/*.sql.gz.binlog | cut -d' ' -f1 | sort | head -1)"
 archived | while read -r f; do
   if [[ "$f" < "$first" ]]; then
     rm -f -- "${BINLOG_DIR:?}/${f:?}"
