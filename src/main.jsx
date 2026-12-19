@@ -1139,7 +1139,7 @@ function App() {
               </div>
             </div>
             <div className="chips" role="tablist" aria-label="Admin">
-              {["Stores", "Users", "Categories", "Operations"].map((t) => (
+              {["Stores", "Users", "Categories", "Operations", "Performance Lab"].map((t) => (
                 <button
                   key={t}
                   role="tab"
@@ -1246,6 +1246,9 @@ function App() {
                 categories={categories}
                 reload={async () => setCategories(await api("/categories"))}
               />
+            )}
+            {adminTab === "Performance Lab" && (
+              <iframe title="Performance Lab" src="/api/admin/lab/index.html" style={{width:"100%",height:"82vh",border:0,borderRadius:16}} />
             )}
             {adminTab === "Operations" && <Operations api={api} run={run} />}
           </>

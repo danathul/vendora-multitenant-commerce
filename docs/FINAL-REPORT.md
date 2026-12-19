@@ -56,6 +56,22 @@ removed a redundant one.
 **On the team's shared server** the same files ran on `shopdb` and `shopdb_full`: partitions in 5 minutes and indexes in 36
 minutes at full scale, with all row counts unchanged. Details: `docs/results/shared-server.txt`.
 
+### Abandoned checkouts on Azure (T01, T02, T06)
+
+Dana compared two versions of the store 1 query on the same read-only snapshot of `shopdb_full`.
+The revised query checks for completed orders from 1 September 2026 onward first. Only 600 of
+9,424 checkout starts required a second lookup in older partitions. Both versions returned
+the same 600 event IDs and timestamps. This counts checkout starts, not distinct shoppers.
+
+| MySQL EXPLAIN ANALYZE root time | Four runs after warm-up (ms) | Median (ms) |
+| --- | --- | ---: |
+| Original | 14,827 / 12,137 / 12,285 / 11,836 | 12,211 |
+| Month first | 604 / 145 / 588 / 150 | 369 |
+
+Median time fell **96.98%** with unchanged indexes. The runs alternated in ABBA blocks.
+This measures one query on Azure. The kit throughput figures above and the historical WSL2 plans
+predate the rewrite. [SQL, timings and plans](results/T02-checkout-replay.json) · [Read-only query](../sql/abandoned_checkouts.sql)
+
 ## 5. Transactions and concurrency (T04, T05)
 
 | Test | Result |

@@ -41,6 +41,8 @@ The first five are 81 % of all database time. Dana's ranking on the lab data has
 never appears in the kit's timings. Dana joins `orders` to get the store; at full scale we group by `tenant_id`, which
 `payments` has.
 
+The historical index results below use the original query. The [Azure replay](FINAL-REPORT.md#abandoned-checkouts-on-azure-t01-t02-t06) isolates the subsequent month-first rewrite, now used by the project benchmark.
+
 ## 3. The indexes we kept (T02)
 
 Created one at a time, measured on store 1, the biggest store (719,310 orders).

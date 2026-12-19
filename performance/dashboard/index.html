@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'">
+<title>Performance Lab • Vendora</title>
+<link rel="stylesheet" href="style.css">
+<header><div class="wrap flex"><strong>vendora<span>.</span></strong><small>Admin &nbsp; / &nbsp; Database</small><b class="badge">● &nbsp; Local snapshot</b></div></header>
+<main class="wrap">
+<div class="flex title"><div><h1>Performance Lab</h1><small>shopdb &nbsp; / &nbsp; MySQL 8.0.46 &nbsp; / &nbsp; 12 Dec 2026</small></div><button id="export">↓ &nbsp; Export reads (.csv)</button></div>
+<div id="metrics"></div>
+<nav><button>Query performance</button><button>Index explorer</button><button>Write tax</button><button>Partitioning</button></nav>
+<div id="view"></div>
+<footer>Vendora &nbsp; · &nbsp; DB102 &nbsp; / &nbsp; Stage 1 &nbsp; · &nbsp; Recorded results from Tuning.md and tax.json &nbsp; · &nbsp; No live connection</footer>
+</main>
+<script src="snapshot.js"></script><script src="lab.js"></script><script src="live.js"></script><script src="plans.js"></script><script src="team.js"></script></html>

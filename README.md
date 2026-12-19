@@ -225,3 +225,11 @@ ops.test.js           Monitoring calculations
 transactions.test.js  Retry rule checks
 compose.yaml          Redis, Elasticsearch and Kibana (MySQL runs natively)
 ```
+
+## Admin performance lab
+
+Open Admin → Performance Lab. The standard app shows the saved Azure measurements and synthetic benchmarks with no extra service. The dashboard reads the same evidence files as the [final report](docs/FINAL-REPORT.md). Live runs require a disposable local environment and administrator access. They create and cancel demo orders, populate scratch tables and leave local history.
+
+For a fresh Windows Docker Desktop sandbox, use Node, Python 3.11+ with PyMySQL and cryptography, and run npm ci first. From the project root run **performance/start.ps1 -Initialize** once with a fresh danaisolated Docker project. Use **performance/start.ps1** on subsequent starts. Open http://127.0.0.1:3047/ and sign in with the seeded admin account. The lab never needs Azure credentials. Never load the demo fixtures into a shared database. Stop services with docker compose -p danaisolated -f performance/compose.yaml stop.
+
+The Full benchmark uses 100,000 synthetic events and 18,000 initial orders. Mini lab uses a separate synthetic events table. Azure replay shows previously recorded read-only plans. The month-first SQL is in sql/abandoned_checkouts.sql. The instructor kit schema snapshot under performance is from firasshakaa-najah/db102-capstone-kit.

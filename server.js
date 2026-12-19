@@ -8,6 +8,7 @@ import { Prisma, PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { runTx } from "./lib/transactions.js";
 import { managementRoutes } from "./lib/management.js";
+import { performanceLab } from "./lib/performance-lab.js";
 import { opsRoutes, timeRequest } from "./lib/ops.js";
 
 const db = new PrismaClient({
@@ -961,6 +962,7 @@ managementRoutes(app, {
   COUNTRY,
 });
 opsRoutes(app, tools);
+performanceLab(app, tools);
 
 app.use(express.static("dist"));
 app.use((e, req, res, next) => {

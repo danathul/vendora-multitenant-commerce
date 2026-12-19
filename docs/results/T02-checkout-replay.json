@@ -1,0 +1,59 @@
+{
+  "sql": [
+    "SELECT COUNT(*) FROM events e WHERE e.store_id = 1 AND e.event_type = 'checkout_started' AND e.occurred_at >= DATE_SUB('2026-09-13', INTERVAL 7 DAY) AND NOT EXISTS (SELECT 1 FROM events x WHERE x.session_id = e.session_id AND x.event_type = 'order_placed')",
+    "SELECT COUNT(*) FROM events e WHERE e.store_id = 1 AND e.event_type = 'checkout_started' AND e.occurred_at >= DATE_SUB('2026-09-13', INTERVAL 7 DAY) AND NOT EXISTS (SELECT 1 FROM events x WHERE x.session_id = e.session_id AND x.event_type = 'order_placed' AND x.occurred_at >= '2026-09-01') AND NOT EXISTS (SELECT 1 FROM events x WHERE x.session_id = e.session_id AND x.event_type = 'order_placed' AND x.occurred_at < '2026-09-01')"
+  ],
+  "runs": [
+    {
+      "query": 0,
+      "ms": 14827.0,
+      "plan": "-> Aggregate: count(0)  (cost=113543 rows=1) (actual time=14827..14827 rows=1 loops=1)\n    -> Nested loop antijoin  (cost=96573 rows=169700) (actual time=21.9..14826 rows=600 loops=1)\n        -> Index range scan on e using idx_events_store_time over (store_id = 1 AND '2026-09-06 00:00:00.000' <= occurred_at AND 'checkout_started' <= event_type), with index condition: ((e.event_type = 'checkout_started') and (e.store_id = 1) and (e.occurred_at >= <cache>(('2026-09-13' - interval 7 day))))  (cost=60354 rows=134120) (actual time=4.83..219 rows=9424 loops=1)\n        -> Filter: (x.event_type = 'order_placed')  (cost=1.27 rows=1.27) (actual time=1.55..1.55 rows=0.936 loops=9424)\n            -> Covering index lookup on x using idx_events_session (session_id=e.session_id, event_type='order_placed')  (cost=1.27 rows=1.27) (actual time=1.55..1.55 rows=0.936 loops=9424)\n"
+    },
+    {
+      "query": 1,
+      "ms": 604.0,
+      "plan": "-> Aggregate: count(0)  (cost=144329 rows=1) (actual time=604..604 rows=1 loops=1)\n    -> Nested loop antijoin  (cost=122858 rows=214719) (actual time=23.5..604 rows=600 loops=1)\n        -> Nested loop antijoin  (cost=82137 rows=169700) (actual time=23.3..186 rows=600 loops=1)\n            -> Index range scan on e using idx_events_store_time over (store_id = 1 AND '2026-09-06 00:00:00.000' <= occurred_at AND 'checkout_started' <= event_type), with index condition: ((e.event_type = 'checkout_started') and (e.store_id = 1) and (e.occurred_at >= <cache>(('2026-09-13' - interval 7 day))))  (cost=60354 rows=134120) (actual time=23.2..90.9 rows=9424 loops=1)\n            -> Filter: ((x.event_type = 'order_placed') and (x.occurred_at >= '2026-09-01'))  (cost=0.318 rows=1.27) (actual time=0.01..0.01 rows=0.936 loops=9424)\n                -> Covering index lookup on x using idx_events_session (session_id=e.session_id, event_type='order_placed')  (cost=0.318 rows=1.27) (actual time=0.00972..0.00972 rows=0.936 loops=9424)\n        -> Filter: ((x.event_type = 'order_placed') and (x.occurred_at < '2026-09-01'))  (cost=1.27 rows=1.27) (actual time=0.697..0.697 rows=0 loops=600)\n            -> Covering index lookup on x using idx_events_session (session_id=e.session_id, event_type='order_placed')  (cost=1.27 rows=1.27) (actual time=0.696..0.696 rows=0 loops=600)\n"
+    },
+    {
+      "query": 1,
+      "ms": 145.0,
+      "plan": "-> Aggregate: count(0)  (cost=144329 rows=1) (actual time=145..145 rows=1 loops=1)\n    -> Nested loop antijoin  (cost=122858 rows=214719) (actual time=2.94..145 rows=600 loops=1)\n        -> Nested loop antijoin  (cost=82137 rows=169700) (actual time=2.79..85.5 rows=600 loops=1)\n            -> Index range scan on e using idx_events_store_time over (store_id = 1 AND '2026-09-06 00:00:00.000' <= occurred_at AND 'checkout_started' <= event_type), with index condition: ((e.event_type = 'checkout_started') and (e.store_id = 1) and (e.occurred_at >= <cache>(('2026-09-13' - interval 7 day))))  (cost=60354 rows=134120) (actual time=2.7..35.8 rows=9424 loops=1)\n            -> Filter: ((x.event_type = 'order_placed') and (x.occurred_at >= '2026-09-01'))  (cost=0.318 rows=1.27) (actual time=0.0052..0.0052 rows=0.936 loops=9424)\n                -> Covering index lookup on x using idx_events_session (session_id=e.session_id, event_type='order_placed')  (cost=0.318 rows=1.27) (actual time=0.00496..0.00496 rows=0.936 loops=9424)\n        -> Filter: ((x.event_type = 'order_placed') and (x.occurred_at < '2026-09-01'))  (cost=1.27 rows=1.27) (actual time=0.0985..0.0985 rows=0 loops=600)\n            -> Covering index lookup on x using idx_events_session (session_id=e.session_id, event_type='order_placed')  (cost=1.27 rows=1.27) (actual time=0.0984..0.0984 rows=0 loops=600)\n"
+    },
+    {
+      "query": 0,
+      "ms": 12137.0,
+      "plan": "-> Aggregate: count(0)  (cost=113543 rows=1) (actual time=12137..12137 rows=1 loops=1)\n    -> Nested loop antijoin  (cost=96573 rows=169700) (actual time=17.1..12137 rows=600 loops=1)\n        -> Index range scan on e using idx_events_store_time over (store_id = 1 AND '2026-09-06 00:00:00.000' <= occurred_at AND 'checkout_started' <= event_type), with index condition: ((e.event_type = 'checkout_started') and (e.store_id = 1) and (e.occurred_at >= <cache>(('2026-09-13' - interval 7 day))))  (cost=60354 rows=134120) (actual time=3.07..65.9 rows=9424 loops=1)\n        -> Filter: (x.event_type = 'order_placed')  (cost=1.27 rows=1.27) (actual time=1.28..1.28 rows=0.936 loops=9424)\n            -> Covering index lookup on x using idx_events_session (session_id=e.session_id, event_type='order_placed')  (cost=1.27 rows=1.27) (actual time=1.28..1.28 rows=0.936 loops=9424)\n"
+    },
+    {
+      "query": 0,
+      "ms": 12285.0,
+      "plan": "-> Aggregate: count(0)  (cost=113543 rows=1) (actual time=12285..12285 rows=1 loops=1)\n    -> Nested loop antijoin  (cost=96573 rows=169700) (actual time=20.3..12285 rows=600 loops=1)\n        -> Index range scan on e using idx_events_store_time over (store_id = 1 AND '2026-09-06 00:00:00.000' <= occurred_at AND 'checkout_started' <= event_type), with index condition: ((e.event_type = 'checkout_started') and (e.store_id = 1) and (e.occurred_at >= <cache>(('2026-09-13' - interval 7 day))))  (cost=60354 rows=134120) (actual time=8.22..138 rows=9424 loops=1)\n        -> Filter: (x.event_type = 'order_placed')  (cost=1.27 rows=1.27) (actual time=1.29..1.29 rows=0.936 loops=9424)\n            -> Covering index lookup on x using idx_events_session (session_id=e.session_id, event_type='order_placed')  (cost=1.27 rows=1.27) (actual time=1.29..1.29 rows=0.936 loops=9424)\n"
+    },
+    {
+      "query": 1,
+      "ms": 588.0,
+      "plan": "-> Aggregate: count(0)  (cost=144329 rows=1) (actual time=588..588 rows=1 loops=1)\n    -> Nested loop antijoin  (cost=122858 rows=214719) (actual time=6.19..588 rows=600 loops=1)\n        -> Nested loop antijoin  (cost=82137 rows=169700) (actual time=6.01..199 rows=600 loops=1)\n            -> Index range scan on e using idx_events_store_time over (store_id = 1 AND '2026-09-06 00:00:00.000' <= occurred_at AND 'checkout_started' <= event_type), with index condition: ((e.event_type = 'checkout_started') and (e.store_id = 1) and (e.occurred_at >= <cache>(('2026-09-13' - interval 7 day))))  (cost=60354 rows=134120) (actual time=5.92..57.7 rows=9424 loops=1)\n            -> Filter: ((x.event_type = 'order_placed') and (x.occurred_at >= '2026-09-01'))  (cost=0.318 rows=1.27) (actual time=0.0149..0.0149 rows=0.936 loops=9424)\n                -> Covering index lookup on x using idx_events_session (session_id=e.session_id, event_type='order_placed')  (cost=0.318 rows=1.27) (actual time=0.0146..0.0146 rows=0.936 loops=9424)\n        -> Filter: ((x.event_type = 'order_placed') and (x.occurred_at < '2026-09-01'))  (cost=1.27 rows=1.27) (actual time=0.648..0.648 rows=0 loops=600)\n            -> Covering index lookup on x using idx_events_session (session_id=e.session_id, event_type='order_placed')  (cost=1.27 rows=1.27) (actual time=0.647..0.647 rows=0 loops=600)\n"
+    },
+    {
+      "query": 1,
+      "ms": 150.0,
+      "plan": "-> Aggregate: count(0)  (cost=144329 rows=1) (actual time=150..150 rows=1 loops=1)\n    -> Nested loop antijoin  (cost=122858 rows=214719) (actual time=2.84..150 rows=600 loops=1)\n        -> Nested loop antijoin  (cost=82137 rows=169700) (actual time=2.68..88.5 rows=600 loops=1)\n            -> Index range scan on e using idx_events_store_time over (store_id = 1 AND '2026-09-06 00:00:00.000' <= occurred_at AND 'checkout_started' <= event_type), with index condition: ((e.event_type = 'checkout_started') and (e.store_id = 1) and (e.occurred_at >= <cache>(('2026-09-13' - interval 7 day))))  (cost=60354 rows=134120) (actual time=2.58..37.6 rows=9424 loops=1)\n            -> Filter: ((x.event_type = 'order_placed') and (x.occurred_at >= '2026-09-01'))  (cost=0.318 rows=1.27) (actual time=0.00533..0.00533 rows=0.936 loops=9424)\n                -> Covering index lookup on x using idx_events_session (session_id=e.session_id, event_type='order_placed')  (cost=0.318 rows=1.27) (actual time=0.00508..0.00508 rows=0.936 loops=9424)\n        -> Filter: ((x.event_type = 'order_placed') and (x.occurred_at < '2026-09-01'))  (cost=1.27 rows=1.27) (actual time=0.103..0.103 rows=0 loops=600)\n            -> Covering index lookup on x using idx_events_session (session_id=e.session_id, event_type='order_placed')  (cost=1.27 rows=1.27) (actual time=0.102..0.102 rows=0 loops=600)\n"
+    },
+    {
+      "query": 0,
+      "ms": 11836.0,
+      "plan": "-> Aggregate: count(0)  (cost=113543 rows=1) (actual time=11836..11836 rows=1 loops=1)\n    -> Nested loop antijoin  (cost=96573 rows=169700) (actual time=16.9..11835 rows=600 loops=1)\n        -> Index range scan on e using idx_events_store_time over (store_id = 1 AND '2026-09-06 00:00:00.000' <= occurred_at AND 'checkout_started' <= event_type), with index condition: ((e.event_type = 'checkout_started') and (e.store_id = 1) and (e.occurred_at >= <cache>(('2026-09-13' - interval 7 day))))  (cost=60354 rows=134120) (actual time=3.81..120 rows=9424 loops=1)\n        -> Filter: (x.event_type = 'order_placed')  (cost=1.27 rows=1.27) (actual time=1.24..1.24 rows=0.936 loops=9424)\n            -> Covering index lookup on x using idx_events_session (session_id=e.session_id, event_type='order_placed')  (cost=1.27 rows=1.27) (actual time=1.24..1.24 rows=0.936 loops=9424)\n"
+    }
+  ],
+  "source": [
+    "shopdb_full",
+    "8.0.46-0ubuntu0.24.04.6",
+    "2026-12-19 11:10:47",
+    "REPEATABLE-READ"
+  ],
+  "matchingEvents": 600,
+  "medians": [
+    12211.0,
+    369.0
+  ]
+}

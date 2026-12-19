@@ -1,0 +1,891 @@
+{
+  "started": "2026-12-19T11:19:55.256Z",
+  "phase": "complete",
+  "errors": [],
+  "reads": [
+    {
+      "name": "events_for_session",
+      "sql": "SELECT id, event_type, product_id, occurred_at FROM events WHERE session_id = '00000000000000000000000000002469' ORDER BY occurred_at",
+      "before": 40.524,
+      "beforePlan": "-> Sort: `events`.occurred_at  (cost=10150 rows=98668) (actual time=46.7..46.7 rows=5 loops=1)\n    -> Filter: (`events`.session_id = '00000000000000000000000000002469')  (cost=10150 rows=98668) (actual time=37.4..46.7 rows=5 loops=1)\n        -> Table scan on events  (cost=10150 rows=98668) (actual time=0.123..24.9 rows=100000 loops=1)\n",
+      "beforeTrials": [
+        40.524,
+        42.342,
+        39.947
+      ],
+      "after": 1.751,
+      "afterPlan": "-> Sort: `events`.occurred_at  (cost=1.75 rows=5) (actual time=0.0691..0.0694 rows=5 loops=1)\n    -> Index lookup on events using idx_events_session (session_id='00000000000000000000000000002469'), with index condition: (`events`.session_id = '00000000000000000000000000002469')  (cost=1.75 rows=5) (actual time=0.0496..0.0631 rows=5 loops=1)\n",
+      "afterTrials": [
+        2.944,
+        1.751,
+        1.167
+      ],
+      "rows": 5
+    },
+    {
+      "name": "events_by_type_store",
+      "sql": "SELECT event_type, COUNT(*) FROM events WHERE store_id = 1 AND occurred_at >= DATE_SUB('2026-09-13', INTERVAL 7 DAY) GROUP BY event_type",
+      "before": 1.975,
+      "beforePlan": "-> Table scan on <temporary>  (actual time=1.22..1.22 rows=6 loops=1)\n    -> Aggregate using temporary table  (actual time=1.22..1.22 rows=6 loops=1)\n        -> Filter: ((`events`.store_id = 1) and (`events`.occurred_at >= <cache>(('2026-09-13' - interval 7 day))))  (cost=341 rows=111) (actual time=0.052..0.946 rows=583 loops=1)\n            -> Table scan on events  (cost=341 rows=3333) (actual time=0.0498..0.682 rows=3333 loops=1)\n",
+      "beforeTrials": [
+        2.108,
+        1.975,
+        1.878
+      ],
+      "after": 1.847,
+      "afterPlan": "-> Table scan on <temporary>  (actual time=0.461..0.461 rows=6 loops=1)\n    -> Aggregate using temporary table  (actual time=0.459..0.459 rows=6 loops=1)\n        -> Filter: ((`events`.store_id = 1) and (`events`.occurred_at >= <cache>(('2026-09-13' - interval 7 day))))  (cost=117 rows=583) (actual time=0.0205..0.204 rows=583 loops=1)\n            -> Covering index range scan on events using idx_events_store_time over (store_id = 1 AND '2026-09-06 00:00:00.000' <= occurred_at)  (cost=117 rows=583) (actual time=0.018..0.149 rows=583 loops=1)\n",
+      "afterTrials": [
+        1.534,
+        1.847,
+        1.913
+      ],
+      "rows": 6
+    },
+    {
+      "name": "product_view_funnel",
+      "sql": "SELECT COUNT(DISTINCT session_id) FROM events WHERE product_id = 1 AND event_type = 'product_view'",
+      "before": 53.762,
+      "beforePlan": "-> Aggregate: count(distinct `events`.session_id)  (cost=10291 rows=1) (actual time=50.3..50.3 rows=1 loops=1)\n    -> Filter: ((`events`.event_type = 'product_view') and (`events`.product_id = 1))  (cost=10150 rows=1410) (actual time=0.0894..29.6 rows=6655 loops=1)\n        -> Table scan on events  (cost=10150 rows=98668) (actual time=0.0852..19.8 rows=100000 loops=1)\n",
+      "beforeTrials": [
+        52.814,
+        53.762,
+        57.105
+      ],
+      "after": 29.131,
+      "afterPlan": "-> Aggregate: count(distinct `events`.session_id)  (cost=1363 rows=1) (actual time=26.6..26.6 rows=1 loops=1)\n    -> Filter: (`events`.event_type = 'product_view')  (cost=697 rows=6655) (actual time=0.0457..3.46 rows=6655 loops=1)\n        -> Covering index lookup on events using idx_events_product (product_id=1, event_type='product_view')  (cost=697 rows=6655) (actual time=0.044..2.22 rows=6655 loops=1)\n",
+      "afterTrials": [
+        29.131,
+        28.857,
+        29.6
+      ],
+      "rows": 1
+    },
+    {
+      "name": "order_by_number",
+      "sql": "SELECT id, order_number, status, total, created_at FROM orders WHERE order_number = 'S001-00000001'",
+      "before": 8.691,
+      "beforePlan": "-> Filter: (orders.order_number = 'S001-00000001')  (cost=1846 rows=1806) (actual time=0.112..8.26 rows=1 loops=1)\n    -> Table scan on orders  (cost=1846 rows=18060) (actual time=0.108..6.12 rows=18000 loops=1)\n",
+      "beforeTrials": [
+        8.168,
+        10.183,
+        8.691
+      ],
+      "after": 2.024,
+      "afterPlan": "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=500e-6..500e-6 rows=1 loops=1)\n",
+      "afterTrials": [
+        2.039,
+        2.024,
+        1.775
+      ],
+      "rows": 1
+    },
+    {
+      "name": "recent_orders_store",
+      "sql": "SELECT id, order_number, status, total, created_at FROM orders WHERE store_id = 1 ORDER BY created_at DESC LIMIT 20",
+      "before": 19.226,
+      "beforePlan": "-> Limit: 20 row(s)  (cost=714 rows=20) (actual time=7.95..7.95 rows=20 loops=1)\n    -> Sort: orders.created_at DESC, limit input to 20 row(s) per chunk  (cost=714 rows=5935) (actual time=7.95..7.95 rows=20 loops=1)\n        -> Index lookup on orders using fk_orders_store (store_id=1)  (cost=714 rows=5935) (actual time=0.362..7.34 rows=5935 loops=1)\n",
+      "beforeTrials": [
+        17.301,
+        27.256,
+        19.226
+      ],
+      "after": 1.536,
+      "afterPlan": "-> Limit: 20 row(s)  (cost=1303 rows=20) (actual time=0.353..0.357 rows=20 loops=1)\n    -> Index lookup on orders using idx_orders_store_created (store_id=1) (reverse)  (cost=1303 rows=8420) (actual time=0.352..0.355 rows=20 loops=1)\n",
+      "afterTrials": [
+        1.636,
+        1.536,
+        1.429
+      ],
+      "rows": 20,
+      "orders": 5935
+    },
+    {
+      "name": "store_dashboard_kpis",
+      "sql": "SELECT COUNT(*), SUM(total), AVG(total) FROM orders WHERE store_id = 1 AND created_at >= DATE_SUB('2026-09-13', INTERVAL 30 DAY)",
+      "before": 7.695,
+      "beforePlan": "-> Aggregate: count(0), sum(orders.total), avg(orders.total)  (cost=516 rows=1) (actual time=8.3..8.3 rows=1 loops=1)\n    -> Filter: (orders.created_at >= <cache>(('2026-09-13' - interval 30 day)))  (cost=319 rows=1978) (actual time=0.269..7.94 rows=2713 loops=1)\n        -> Index lookup on orders using fk_orders_store (store_id=1)  (cost=319 rows=5935) (actual time=0.267..7.5 rows=5935 loops=1)\n",
+      "beforeTrials": [
+        7.695,
+        7.892,
+        7.561
+      ],
+      "after": 2.299,
+      "afterPlan": "-> Aggregate: count(0), sum(orders.total), avg(orders.total)  (cost=823 rows=1) (actual time=1.01..1.01 rows=1 loops=1)\n    -> Filter: ((orders.store_id = 1) and (orders.created_at >= <cache>(('2026-09-13' - interval 30 day))))  (cost=551 rows=2713) (actual time=0.0308..0.683 rows=2713 loops=1)\n        -> Covering index range scan on orders using idx_orders_store_created over (store_id = 1 AND '2026-08-14 00:00:00' <= created_at)  (cost=551 rows=2713) (actual time=0.0293..0.435 rows=2713 loops=1)\n",
+      "afterTrials": [
+        2.299,
+        2.766,
+        1.972
+      ],
+      "rows": 1
+    },
+    {
+      "name": "top_products_store",
+      "sql": "SELECT p.id, p.title, SUM(oi.quantity) AS qty FROM orders o JOIN order_items oi ON oi.order_id = o.id JOIN products p ON p.id = oi.product_id WHERE o.store_id = 1 AND o.created_at >= DATE_SUB('2026-09-13', INTERVAL 30 DAY) GROUP BY p.id, p.title ORDER BY qty DESC, p.id LIMIT 10",
+      "before": 16.385,
+      "beforePlan": "-> Limit: 10 row(s)  (actual time=16.1..16.1 rows=1 loops=1)\n    -> Sort: qty DESC, p.id, limit input to 10 row(s) per chunk  (actual time=16.1..16.1 rows=1 loops=1)\n        -> Table scan on <temporary>  (actual time=16.1..16.1 rows=1 loops=1)\n            -> Aggregate using temporary table  (actual time=16.1..16.1 rows=1 loops=1)\n                -> Nested loop inner join  (cost=3723 rows=1978) (actual time=0.308..14.5 rows=2713 loops=1)\n                    -> Nested loop inner join  (cost=1794 rows=1978) (actual time=0.291..13.9 rows=2713 loops=1)\n                        -> Filter: (o.created_at >= <cache>(('2026-09-13' - interval 30 day)))  (cost=319 rows=1978) (actual time=0.267..7.14 rows=2713 loops=1)\n                            -> Index lookup on o using fk_orders_store (store_id=1)  (cost=319 rows=5935) (actual time=0.266..6.72 rows=5935 loops=1)\n                        -> Index lookup on oi using fk_items_order (order_id=o.id)  (cost=0.646 rows=1) (actual time=0.00199..0.00233 rows=1 loops=2713)\n                    -> Single-row index lookup on p using PRIMARY (id=oi.product_id)  (cost=0.875 rows=1) (actual time=101e-6..124e-6 rows=1 loops=2713)\n",
+      "beforeTrials": [
+        16,
+        16.397,
+        16.385
+      ],
+      "after": 10.584,
+      "afterPlan": "-> Limit: 10 row(s)  (actual time=10.4..10.4 rows=1 loops=1)\n    -> Sort: qty DESC, p.id, limit input to 10 row(s) per chunk  (actual time=10.4..10.4 rows=1 loops=1)\n        -> Table scan on <temporary>  (actual time=10.3..10.3 rows=1 loops=1)\n            -> Aggregate using temporary table  (actual time=10.3..10.3 rows=1 loops=1)\n                -> Nested loop inner join  (cost=5295 rows=2756) (actual time=0.0499..8.7 rows=2713 loops=1)\n                    -> Nested loop inner join  (cost=2607 rows=2756) (actual time=0.0446..7.88 rows=2713 loops=1)\n                        -> Filter: ((o.store_id = 1) and (o.created_at >= <cache>(('2026-09-13' - interval 30 day))))  (cost=551 rows=2713) (actual time=0.0351..1.07 rows=2713 loops=1)\n                            -> Covering index range scan on o using idx_orders_store_created over (store_id = 1 AND '2026-08-14 00:00:00' <= created_at)  (cost=551 rows=2713) (actual time=0.0329..0.723 rows=2713 loops=1)\n                        -> Index lookup on oi using fk_items_order (order_id=o.id)  (cost=0.656 rows=1.02) (actual time=0.00202..0.00237 rows=1 loops=2713)\n                    -> Single-row index lookup on p using PRIMARY (id=oi.product_id)  (cost=0.875 rows=1) (actual time=120e-6..143e-6 rows=1 loops=2713)\n",
+      "afterTrials": [
+        10.584,
+        10.99,
+        9.842
+      ],
+      "rows": 1
+    },
+    {
+      "name": "store_orders_by_status",
+      "sql": "SELECT id, order_number, status, total, created_at FROM orders WHERE store_id = 1 AND status = 'pending' AND created_at >= DATE_SUB('2026-09-13', INTERVAL 60 DAY) ORDER BY created_at DESC LIMIT 50",
+      "before": 9.519,
+      "beforePlan": "-> Limit: 50 row(s)  (cost=149 rows=50) (actual time=8.31..8.31 rows=50 loops=1)\n    -> Sort: orders.created_at DESC, limit input to 50 row(s) per chunk  (cost=149 rows=5935) (actual time=8.3..8.31 rows=50 loops=1)\n        -> Filter: ((orders.`status` = 'pending') and (orders.created_at >= <cache>(('2026-09-13' - interval 60 day))))  (cost=149 rows=5935) (actual time=0.525..8.05 rows=1569 loops=1)\n            -> Index lookup on orders using fk_orders_store (store_id=1)  (cost=149 rows=5935) (actual time=0.516..7.41 rows=5935 loops=1)\n",
+      "beforeTrials": [
+        8.793,
+        10.12,
+        9.519
+      ],
+      "after": 2.373,
+      "afterPlan": "-> Limit: 50 row(s)  (cost=521 rows=50) (actual time=0.534..0.576 rows=50 loops=1)\n    -> Filter: (orders.store_id = 1)  (cost=521 rows=601) (actual time=0.533..0.572 rows=50 loops=1)\n        -> Index range scan on orders using idx_orders_created over ('2026-07-15 00:00:00' <= created_at AND 'pending' <= status) (reverse), with index condition: ((orders.`status` = 'pending') and (orders.created_at >= <cache>(('2026-09-13' - interval 60 day))))  (cost=521 rows=8420) (actual time=0.52..0.548 rows=241 loops=1)\n",
+      "afterTrials": [
+        2.373,
+        1.908,
+        5.673
+      ],
+      "rows": 50
+    },
+    {
+      "name": "order_search_by_city",
+      "sql": "SELECT id, order_number, status, total, created_at FROM orders WHERE store_id = 1 AND shipping_city = 'Nablus' ORDER BY created_at DESC LIMIT 50",
+      "before": 13.355,
+      "beforePlan": "-> Limit: 50 row(s)  (cost=180 rows=50) (actual time=10.8..10.8 rows=50 loops=1)\n    -> Sort: orders.created_at DESC, limit input to 50 row(s) per chunk  (cost=180 rows=5935) (actual time=10.8..10.8 rows=50 loops=1)\n        -> Filter: (orders.shipping_city = 'Nablus')  (cost=180 rows=5935) (actual time=0.487..9.84 rows=5935 loops=1)\n            -> Index lookup on orders using fk_orders_store (store_id=1)  (cost=180 rows=5935) (actual time=0.483..9.07 rows=5935 loops=1)\n",
+      "beforeTrials": [
+        13.626,
+        10.166,
+        13.355
+      ],
+      "after": 2.465,
+      "afterPlan": "-> Limit: 50 row(s)  (cost=545 rows=50) (actual time=0.514..0.536 rows=50 loops=1)\n    -> Filter: (orders.shipping_city = 'Nablus')  (cost=545 rows=842) (actual time=0.513..0.532 rows=50 loops=1)\n        -> Index lookup on orders using idx_orders_store_created (store_id=1) (reverse)  (cost=545 rows=8420) (actual time=0.508..0.52 rows=50 loops=1)\n",
+      "afterTrials": [
+        2.465,
+        2.346,
+        2.791
+      ],
+      "rows": 50
+    },
+    {
+      "name": "daily_revenue_platform",
+      "sql": "SELECT DATE(created_at) AS d, COUNT(*), SUM(total) FROM orders WHERE created_at >= DATE_SUB('2026-09-13', INTERVAL 30 DAY) AND status IN ('paid','fulfilled','shipped','delivered') GROUP BY d ORDER BY d",
+      "before": 15.383,
+      "beforePlan": "-> Sort: d  (actual time=14.6..14.6 rows=30 loops=1)\n    -> Table scan on <temporary>  (actual time=14.6..14.6 rows=30 loops=1)\n        -> Aggregate using temporary table  (actual time=14.6..14.6 rows=30 loops=1)\n            -> Filter: ((orders.created_at >= <cache>(('2026-09-13' - interval 30 day))) and (orders.`status` in ('paid','fulfilled','shipped','delivered')))  (cost=1846 rows=3010) (actual time=0.0821..10.6 rows=5555 loops=1)\n                -> Table scan on orders  (cost=1846 rows=18060) (actual time=0.0776..6.61 rows=18000 loops=1)\n",
+      "beforeTrials": [
+        15.383,
+        16.574,
+        14.63
+      ],
+      "after": 9.85,
+      "afterPlan": "-> Sort: d  (actual time=9.71..9.71 rows=30 loops=1)\n    -> Table scan on <temporary>  (actual time=9.68..9.68 rows=30 loops=1)\n        -> Aggregate using temporary table  (actual time=9.67..9.67 rows=30 loops=1)\n            -> Filter: ((orders.created_at >= <cache>(('2026-09-13' - interval 30 day))) and (orders.`status` in ('paid','fulfilled','shipped','delivered')))  (cost=1692 rows=4210) (actual time=0.0382..6.38 rows=5555 loops=1)\n                -> Covering index range scan on orders using idx_orders_created over ('2026-08-14 00:00:00' <= created_at AND 'paid' <= status)  (cost=1692 rows=8420) (actual time=0.0349..2.57 rows=8334 loops=1)\n",
+      "afterTrials": [
+        12.511,
+        9.85,
+        9.779
+      ],
+      "rows": 30
+    },
+    {
+      "name": "customer_search_lastname",
+      "sql": "SELECT id, email, first_name, last_name FROM customers WHERE store_id = 1 AND last_name LIKE 'Smi%' ORDER BY id LIMIT 20",
+      "before": 3.285,
+      "beforePlan": "-> Limit: 20 row(s)  (cost=23.1 rows=20) (actual time=2.2..2.21 rows=20 loops=1)\n    -> Sort: customers.id, limit input to 20 row(s) per chunk  (cost=23.1 rows=935) (actual time=2.2..2.21 rows=20 loops=1)\n        -> Filter: (customers.last_name like 'Smi%')  (cost=23.1 rows=935) (actual time=0.193..2.01 rows=935 loops=1)\n            -> Index lookup on customers using uq_customers_store_email (store_id=1)  (cost=23.1 rows=935) (actual time=0.19..1.88 rows=935 loops=1)\n",
+      "beforeTrials": [
+        3.61,
+        3.285,
+        3.141
+      ],
+      "after": 2.526,
+      "afterPlan": "-> Limit: 20 row(s)  (cost=23.1 rows=20) (actual time=1.18..1.18 rows=20 loops=1)\n    -> Sort: customers.id, limit input to 20 row(s) per chunk  (cost=23.1 rows=935) (actual time=1.18..1.18 rows=20 loops=1)\n        -> Filter: (customers.last_name like 'Smi%')  (cost=23.1 rows=935) (actual time=0.0982..1.09 rows=935 loops=1)\n            -> Index lookup on customers using uq_customers_store_email (store_id=1)  (cost=23.1 rows=935) (actual time=0.0968..1.01 rows=935 loops=1)\n",
+      "afterTrials": [
+        2.734,
+        2.526,
+        2.276
+      ],
+      "rows": 20
+    },
+    {
+      "name": "refunds_report (tenant_id)",
+      "sql": "SELECT tenant_id, COUNT(*) AS n, SUM(amount) AS refunded FROM payments WHERE status = 'refunded' AND created_at >= DATE_SUB('2026-09-13', INTERVAL 90 DAY) GROUP BY tenant_id ORDER BY refunded DESC, tenant_id LIMIT 20",
+      "before": 5.553,
+      "beforePlan": "-> Limit: 20 row(s)  (actual time=5.05..5.05 rows=20 loops=1)\n    -> Sort: refunded DESC, payments.tenant_id, limit input to 20 row(s) per chunk  (actual time=5.05..5.05 rows=20 loops=1)\n        -> Table scan on <temporary>  (actual time=4.99..5 rows=200 loops=1)\n            -> Aggregate using temporary table  (actual time=4.99..4.99 rows=200 loops=1)\n                -> Filter: ((payments.`status` = 'refunded') and (payments.created_at >= <cache>(('2026-09-13' - interval 90 day))))  (cost=1847 rows=1519) (actual time=0.0752..4.63 rows=1058 loops=1)\n                    -> Table scan on payments  (cost=1847 rows=18224) (actual time=0.0661..3.38 rows=18000 loops=1)\n",
+      "beforeTrials": [
+        6.646,
+        5.553,
+        5.461
+      ],
+      "after": 2.237,
+      "afterPlan": "-> Limit: 20 row(s)  (actual time=0.856..0.858 rows=20 loops=1)\n    -> Sort: refunded DESC, payments.tenant_id, limit input to 20 row(s) per chunk  (actual time=0.856..0.856 rows=20 loops=1)\n        -> Table scan on <temporary>  (actual time=0.801..0.814 rows=200 loops=1)\n            -> Aggregate using temporary table  (actual time=0.799..0.799 rows=200 loops=1)\n                -> Filter: ((payments.`status` = 'refunded') and (payments.created_at >= <cache>(('2026-09-13' - interval 90 day))))  (cost=215 rows=1058) (actual time=0.0269..0.482 rows=1058 loops=1)\n                    -> Covering index range scan on payments using idx_payments_status_created over (status = 'refunded' AND '2026-06-15 00:00:00' <= created_at)  (cost=215 rows=1058) (actual time=0.0244..0.301 rows=1058 loops=1)\n",
+      "afterTrials": [
+        2.137,
+        2.237,
+        2.349
+      ],
+      "rows": 20
+    },
+    {
+      "name": "customer_order_history",
+      "sql": "SELECT id, order_number, status, total, created_at FROM orders WHERE customer_id = 1 ORDER BY created_at DESC LIMIT 20",
+      "before": 9.307,
+      "beforePlan": "-> Limit: 20 row(s)  (cost=714 rows=20) (actual time=7.68..7.68 rows=20 loops=1)\n    -> Sort: orders.created_at DESC, limit input to 20 row(s) per chunk  (cost=714 rows=5935) (actual time=7.68..7.68 rows=20 loops=1)\n        -> Index lookup on orders using fk_orders_customer (customer_id=1)  (cost=714 rows=5935) (actual time=0.438..7.09 rows=5935 loops=1)\n",
+      "beforeTrials": [
+        9.307,
+        9.579,
+        8.661
+      ],
+      "after": 2.047,
+      "afterPlan": "-> Limit: 20 row(s)  (cost=1.54 rows=19.7) (actual time=0.0546..0.332 rows=20 loops=1)\n    -> Filter: (orders.customer_id = 1)  (cost=1.54 rows=19.7) (actual time=0.0537..0.33 rows=20 loops=1)\n        -> Index scan on orders using idx_orders_created (reverse)  (cost=1.54 rows=56) (actual time=0.0497..0.315 rows=255 loops=1)\n",
+      "afterTrials": [
+        1.722,
+        2.066,
+        2.047
+      ],
+      "rows": 20
+    },
+    {
+      "name": "app: merchant orders page",
+      "sql": "SELECT * FROM orders WHERE store_id = 1 AND tenant_id = (SELECT tenant_id FROM stores WHERE id = 1) ORDER BY created_at DESC, id DESC LIMIT 50",
+      "before": 14.047,
+      "beforePlan": "-> Limit: 50 row(s)  (cost=180 rows=50) (actual time=11..11 rows=50 loops=1)\n    -> Sort: orders.created_at DESC, orders.id DESC, limit input to 50 row(s) per chunk  (cost=180 rows=5935) (actual time=11..11 rows=50 loops=1)\n        -> Filter: (orders.tenant_id = (select #2))  (cost=180 rows=5935) (actual time=0.342..9.78 rows=5935 loops=1)\n            -> Index lookup on orders using fk_orders_store (store_id=1)  (cost=180 rows=5935) (actual time=0.339..9.27 rows=5935 loops=1)\n            -> Select #2 (subquery in condition; run only once)\n                -> Rows fetched before execution  (cost=0..0 rows=1) (actual time=0..0 rows=1 loops=1)\n",
+      "beforeTrials": [
+        14.047,
+        14.548,
+        12.109
+      ],
+      "after": 4.922,
+      "afterPlan": "-> Limit: 50 row(s)  (cost=545 rows=50) (actual time=0.422..0.438 rows=50 loops=1)\n    -> Filter: (orders.tenant_id = (select #2))  (cost=545 rows=842) (actual time=0.42..0.435 rows=50 loops=1)\n        -> Index lookup on orders using idx_orders_store_created (store_id=1) (reverse)  (cost=545 rows=8420) (actual time=0.414..0.424 rows=50 loops=1)\n        -> Select #2 (subquery in condition; run only once)\n            -> Rows fetched before execution  (cost=0..0 rows=1) (actual time=300e-6..400e-6 rows=1 loops=1)\n",
+      "afterTrials": [
+        4.922,
+        7.085,
+        3.011
+      ],
+      "rows": 50
+    },
+    {
+      "name": "abandoned_checkouts",
+      "sql": "SELECT COUNT(*) FROM events e WHERE e.store_id = 1 AND e.event_type = 'checkout_started' AND e.occurred_at >= DATE_SUB('2026-09-13', INTERVAL 7 DAY)   AND NOT EXISTS (SELECT 1 FROM events x WHERE x.session_id = e.session_id AND x.event_type = 'order_placed' AND x.occurred_at >= '2026-09-01')   AND NOT EXISTS (SELECT 1 FROM events x WHERE x.session_id = e.session_id AND x.event_type = 'order_placed' AND x.occurred_at < '2026-09-01')",
+      "before": 32.705,
+      "beforePlan": "-> Aggregate: count(0)  (cost=1.01e+9 rows=1) (actual time=35.4..35.4 rows=1 loops=1)\n    -> Nested loop antijoin  (cost=504e+6 rows=5.04e+9) (actual time=34.1..35.3 rows=58 loops=1)\n        -> Nested loop antijoin  (cost=5632 rows=52894) (actual time=1.31..2.49 rows=58 loops=1)\n            -> Filter: ((e.event_type = 'checkout_started') and (e.store_id = 1) and (e.occurred_at >= <cache>(('2026-09-13' - interval 7 day))))  (cost=341 rows=15.9) (actual time=0.149..1.26 rows=116 loops=1)\n                -> Table scan on e  (cost=341 rows=3333) (actual time=0.0852..0.887 rows=3333 loops=1)\n            -> Single-row index lookup on <subquery2> using <auto_distinct_key> (session_id=e.session_id)  (cost=674..674 rows=1) (actual time=0.0104..0.0104 rows=0.5 loops=116)\n                -> Materialize with deduplication  (cost=674..674 rows=3333) (actual time=1.15..1.15 rows=333 loops=1)\n                    -> Filter: (x.session_id is not null)  (cost=341 rows=3333) (actual time=0.0387..1.05 rows=333 loops=1)\n                        -> Filter: ((x.event_type = 'order_placed') and (x.occurred_at >= '2026-09-01'))  (cost=341 rows=3333) (actual time=0.0383..1.03 rows=333 loops=1)\n                            -> Table scan on x  (cost=341 rows=3333) (actual time=0.037..0.723 rows=3333 loops=1)\n        -> Single-row index lookup on <subquery3> using <auto_distinct_key> (session_id=e.session_id)  (cost=19343..19343 rows=1) (actual time=0.566..0.566 rows=0 loops=58)\n            -> Materialize with deduplication  (cost=19342..19342 rows=95335) (actual time=32.8..32.8 rows=9667 loops=1)\n                -> Filter: (x.session_id is not null)  (cost=9809 rows=95335) (actual time=0.124..29.6 rows=9667 loops=1)\n                    -> Filter: ((x.event_type = 'order_placed') and (x.occurred_at < '2026-09-01'))  (cost=9809 rows=95335) (actual time=0.124..28.9 rows=9667 loops=1)\n                        -> Table scan on x  (cost=9809 rows=95335) (actual time=0.12..19.6 rows=96667 loops=1)\n",
+      "beforeTrials": [
+        32.632,
+        33.427,
+        32.705
+      ],
+      "after": 6.203,
+      "afterPlan": "-> Aggregate: count(0)  (cost=483 rows=1) (actual time=4.2..4.2 rows=1 loops=1)\n    -> Nested loop antijoin  (cost=423 rows=598) (actual time=0.335..4.17 rows=58 loops=1)\n        -> Nested loop antijoin  (cost=342 rows=590) (actual time=0.261..1.51 rows=58 loops=1)\n            -> Index range scan on e using idx_events_store_time over (store_id = 1 AND '2026-09-06 00:00:00.000' <= occurred_at AND 'checkout_started' <= event_type), with index condition: ((e.event_type = 'checkout_started') and (e.store_id = 1) and (e.occurred_at >= <cache>(('2026-09-13' - interval 7 day))))  (cost=263 rows=583) (actual time=0.231..0.465 rows=116 loops=1)\n            -> Filter: ((x.event_type = 'order_placed') and (x.occurred_at >= '2026-09-01'))  (cost=0.254 rows=1.01) (actual time=0.00872..0.00872 rows=0.5 loops=116)\n                -> Covering index lookup on x using idx_events_session (session_id=e.session_id, event_type='order_placed')  (cost=0.254 rows=1.01) (actual time=0.00832..0.00832 rows=0.5 loops=116)\n        -> Filter: ((x.event_type = 'order_placed') and (x.occurred_at < '2026-09-01'))  (cost=0.254 rows=1.01) (actual time=0.0456..0.0456 rows=0 loops=58)\n            -> Covering index lookup on x using idx_events_session (session_id=e.session_id, event_type='order_placed')  (cost=0.254 rows=1.01) (actual time=0.0454..0.0454 rows=0 loops=58)\n",
+      "afterTrials": [
+        6.481,
+        6.203,
+        5.467
+      ],
+      "rows": 1
+    },
+    {
+      "name": "Small store 150",
+      "sql": "SELECT id, order_number, status, total, created_at FROM orders WHERE store_id = 150 ORDER BY created_at DESC LIMIT 20",
+      "before": 2.471,
+      "beforePlan": "-> Limit: 20 row(s)  (cost=21.4 rows=20) (actual time=0.169..0.171 rows=20 loops=1)\n    -> Sort: orders.created_at DESC, limit input to 20 row(s) per chunk  (cost=21.4 rows=61) (actual time=0.168..0.169 rows=20 loops=1)\n        -> Index lookup on orders using fk_orders_store (store_id=150)  (cost=21.4 rows=61) (actual time=0.0327..0.148 rows=61 loops=1)\n",
+      "beforeTrials": [
+        2.417,
+        2.911,
+        2.471
+      ],
+      "after": 2.075,
+      "afterPlan": "-> Limit: 20 row(s)  (cost=58.6 rows=20) (actual time=0.0435..0.0689 rows=20 loops=1)\n    -> Index lookup on orders using idx_orders_store_created (store_id=150) (reverse)  (cost=58.6 rows=61) (actual time=0.0422..0.0664 rows=20 loops=1)\n",
+      "afterTrials": [
+        2.075,
+        1.971,
+        2.266
+      ],
+      "rows": 20,
+      "orders": 61
+    },
+    {
+      "name": "All dates",
+      "sql": "SELECT COUNT(*) FROM events",
+      "parts": "p2024_09,p2024_10,p2024_11,p2024_12,p2025_01,p2025_02,p2025_03,p2025_04,p2025_05,p2025_06,p2025_07,p2025_08,p2025_09,p2025_10,p2025_11,p2025_12,p2026_01,p2026_02,p2026_03,p2026_04,p2026_05,p2026_06,p2026_07,p2026_08,p2026_09,p2026_10,p2026_11,p2026_12,p2027_01,p2027_02,p2027_03,p2027_04,p2027_05,p2027_06,pmax",
+      "count": 100000,
+      "ms": 77.299
+    },
+    {
+      "name": "September week",
+      "sql": "SELECT COUNT(*) FROM events WHERE occurred_at >= '2026-09-06' AND occurred_at < '2026-09-13'",
+      "parts": "p2026_09",
+      "count": 1944,
+      "ms": 2.548
+    }
+  ],
+  "api": [
+    {
+      "name": "products",
+      "ms": 18.683,
+      "samples": [
+        48.554,
+        17.782,
+        18.683
+      ]
+    },
+    {
+      "name": "products?q=mug",
+      "ms": 38.72,
+      "samples": [
+        145.184,
+        38.235,
+        38.72
+      ]
+    },
+    {
+      "name": "products/1",
+      "ms": 21.484,
+      "samples": [
+        21.319,
+        24.105,
+        21.484
+      ]
+    },
+    {
+      "name": "products?store=1",
+      "ms": 19.046,
+      "samples": [
+        36.381,
+        17.247,
+        19.046
+      ]
+    },
+    {
+      "name": "products?store=150",
+      "ms": 13.266,
+      "samples": [
+        14.958,
+        11.976,
+        13.266
+      ]
+    },
+    {
+      "name": "orders",
+      "ms": 17.713,
+      "samples": [
+        40.887,
+        17.713,
+        17.234
+      ]
+    },
+    {
+      "name": "cart",
+      "ms": 8.652,
+      "samples": [
+        7.567,
+        8.652,
+        9.433
+      ]
+    },
+    {
+      "name": "categories",
+      "ms": 18.423,
+      "samples": [
+        19.62,
+        11.3,
+        18.423
+      ]
+    },
+    {
+      "name": "merchant",
+      "ms": 30.845,
+      "samples": [
+        58.333,
+        30.269,
+        30.845
+      ]
+    },
+    {
+      "name": "merchant/sales?from=2026-08-14&to=2026-09-12",
+      "ms": 37.855,
+      "samples": [
+        37.855,
+        31.239,
+        51.925
+      ]
+    },
+    {
+      "name": "merchant/sales?from=2025-09-13&to=2026-09-12",
+      "ms": 38.617,
+      "samples": [
+        75.027,
+        37.788,
+        38.617
+      ]
+    },
+    {
+      "name": "admin/stores",
+      "ms": 25.467,
+      "samples": [
+        31.248,
+        25.467,
+        22.647
+      ]
+    },
+    {
+      "name": "admin/ops",
+      "ms": 24.398,
+      "samples": [
+        24.398,
+        14.456,
+        31.09
+      ]
+    },
+    {
+      "name": "Checkout \u00b7 replay verified & cancelled",
+      "ms": 110.635
+    },
+    {
+      "name": "Checkout \u00b7 replay verified & cancelled",
+      "ms": 76.484
+    },
+    {
+      "name": "Checkout \u00b7 replay verified & cancelled",
+      "ms": 67.794
+    },
+    {
+      "name": "8 concurrent guests \u00b7 24 catalog reads",
+      "ms": 50.924499999999995,
+      "p95": 65.271,
+      "rps": 122.7,
+      "samples": [
+        58.359,
+        86.03,
+        41.757,
+        50.863,
+        53.753,
+        47.869,
+        45.132,
+        55.065,
+        50.986,
+        28.829,
+        37.01,
+        56.139,
+        37,
+        47.6,
+        63.925,
+        31.731,
+        35.606,
+        64.323,
+        15.564,
+        65.271,
+        57.686,
+        48.733,
+        62.612,
+        56.763
+      ]
+    }
+  ],
+  "writes": [
+    {
+      "name": "ix_dana_product",
+      "group": "Dana",
+      "table": "events",
+      "columns": "product_id,event_type,session_id",
+      "rows": 1000,
+      "before": 37.946,
+      "after": 49.351,
+      "samples": {
+        "plain": [
+          171.071,
+          23.805,
+          37.946
+        ],
+        "priced": [
+          260.653,
+          47.788,
+          49.351
+        ]
+      }
+    },
+    {
+      "name": "ix_dana_session",
+      "group": "Dana",
+      "table": "events",
+      "columns": "session_id,occurred_at,event_type",
+      "rows": 1000,
+      "before": 27.967,
+      "after": 51.993,
+      "samples": {
+        "plain": [
+          95.184,
+          27.967,
+          23.143
+        ],
+        "priced": [
+          130.213,
+          51.993,
+          27.283
+        ]
+      }
+    },
+    {
+      "name": "ix_dana_store",
+      "group": "Dana",
+      "table": "events",
+      "columns": "store_id,occurred_at,event_type,session_id",
+      "rows": 1000,
+      "before": 56.709,
+      "after": 57.367,
+      "samples": {
+        "plain": [
+          111.239,
+          56.709,
+          54.927
+        ],
+        "priced": [
+          207.548,
+          53.623,
+          57.367
+        ]
+      }
+    },
+    {
+      "name": "ix_dana_city",
+      "group": "Dana",
+      "table": "orders",
+      "columns": "store_id,shipping_city,created_at",
+      "rows": 1000,
+      "before": 168.604,
+      "after": 75.756,
+      "samples": {
+        "plain": [
+          240.092,
+          53.137,
+          168.604
+        ],
+        "priced": [
+          282.29,
+          50.032,
+          75.756
+        ]
+      }
+    },
+    {
+      "name": "ix_dana_daily",
+      "group": "Dana",
+      "table": "orders",
+      "columns": "created_at,status,total",
+      "rows": 1000,
+      "before": 49.577,
+      "after": 61.735,
+      "samples": {
+        "plain": [
+          163.605,
+          49.577,
+          37.475
+        ],
+        "priced": [
+          227.891,
+          61.735,
+          41.235
+        ]
+      }
+    },
+    {
+      "name": "ix_dana_number",
+      "group": "Dana",
+      "table": "orders",
+      "columns": "order_number",
+      "rows": 1000,
+      "before": 66.994,
+      "after": 66.446,
+      "samples": {
+        "plain": [
+          186.867,
+          36.795,
+          66.994
+        ],
+        "priced": [
+          206.446,
+          66.446,
+          36.72
+        ]
+      }
+    },
+    {
+      "name": "ix_dana_recent",
+      "group": "Dana",
+      "table": "orders",
+      "columns": "store_id,created_at,total",
+      "rows": 1000,
+      "before": 63.207,
+      "after": 44.052,
+      "samples": {
+        "plain": [
+          207.753,
+          63.207,
+          53.192
+        ],
+        "priced": [
+          356.94,
+          34.738,
+          44.052
+        ]
+      }
+    },
+    {
+      "name": "ix_dana_status",
+      "group": "Dana",
+      "table": "orders",
+      "columns": "store_id,status,created_at",
+      "rows": 1000,
+      "before": 109.208,
+      "after": 35.105,
+      "samples": {
+        "plain": [
+          174.645,
+          27.166,
+          109.208
+        ],
+        "priced": [
+          158.753,
+          35.105,
+          33.233
+        ]
+      }
+    },
+    {
+      "name": "ix_dana_refund",
+      "group": "Dana",
+      "table": "payments",
+      "columns": "status,created_at,order_id,amount",
+      "rows": 1000,
+      "before": 29.768,
+      "after": 31.141,
+      "samples": {
+        "plain": [
+          84.187,
+          29.768,
+          22.474
+        ],
+        "priced": [
+          132.385,
+          31.141,
+          27.381
+        ]
+      }
+    },
+    {
+      "name": "idx_events_session",
+      "group": "Final",
+      "table": "events",
+      "columns": "session_id, event_type",
+      "rows": 1000,
+      "before": 35.769,
+      "after": 34.179,
+      "samples": {
+        "plain": [
+          88.18,
+          23.707,
+          35.769
+        ],
+        "priced": [
+          165.875,
+          29.399,
+          34.179
+        ]
+      }
+    },
+    {
+      "name": "idx_events_store_time",
+      "group": "Final",
+      "table": "events",
+      "columns": "store_id, occurred_at, event_type",
+      "rows": 1000,
+      "before": 30.209,
+      "after": 75.415,
+      "samples": {
+        "plain": [
+          78.988,
+          29.766,
+          30.209
+        ],
+        "priced": [
+          104.839,
+          75.415,
+          30.048
+        ]
+      }
+    },
+    {
+      "name": "idx_events_product",
+      "group": "Final",
+      "table": "events",
+      "columns": "product_id, event_type, session_id",
+      "rows": 1000,
+      "before": 35.682,
+      "after": 79.4,
+      "samples": {
+        "plain": [
+          141.239,
+          34.103,
+          35.682
+        ],
+        "priced": [
+          188.928,
+          79.4,
+          38.797
+        ]
+      }
+    },
+    {
+      "name": "uq_orders_number",
+      "group": "Final",
+      "table": "orders",
+      "columns": "order_number",
+      "rows": 1000,
+      "before": 43.815,
+      "after": 70.319,
+      "samples": {
+        "plain": [
+          146.973,
+          34.104,
+          43.815
+        ],
+        "priced": [
+          150.957,
+          45.303,
+          70.319
+        ]
+      }
+    },
+    {
+      "name": "idx_orders_store_created",
+      "group": "Final",
+      "table": "orders",
+      "columns": "store_id, created_at, id, total, status",
+      "rows": 1000,
+      "before": 39.31,
+      "after": 43.41,
+      "samples": {
+        "plain": [
+          199.129,
+          39.31,
+          30.678
+        ],
+        "priced": [
+          204.137,
+          38.821,
+          43.41
+        ]
+      }
+    },
+    {
+      "name": "idx_orders_store_city",
+      "group": "Final",
+      "table": "orders",
+      "columns": "store_id, shipping_city, created_at",
+      "rows": 1000,
+      "before": 67.284,
+      "after": 76.463,
+      "samples": {
+        "plain": [
+          185.889,
+          67.284,
+          59.324
+        ],
+        "priced": [
+          216.156,
+          41.859,
+          76.463
+        ]
+      }
+    },
+    {
+      "name": "idx_orders_created",
+      "group": "Final",
+      "table": "orders",
+      "columns": "created_at, status, total",
+      "rows": 1000,
+      "before": 71.563,
+      "after": 40.331,
+      "samples": {
+        "plain": [
+          162.043,
+          71.563,
+          42.807
+        ],
+        "priced": [
+          198.202,
+          40.331,
+          38.359
+        ]
+      }
+    },
+    {
+      "name": "idx_customers_store_lastname",
+      "group": "Final",
+      "table": "customers",
+      "columns": "store_id, last_name",
+      "rows": 1000,
+      "before": 74.222,
+      "after": 164.323,
+      "samples": {
+        "plain": [
+          146.859,
+          74.222,
+          46.697
+        ],
+        "priced": [
+          164.323,
+          169.387,
+          49.243
+        ]
+      }
+    },
+    {
+      "name": "idx_payments_status_created",
+      "group": "Final",
+      "table": "payments",
+      "columns": "status, created_at, tenant_id, amount",
+      "rows": 1000,
+      "before": 89.789,
+      "after": 108.795,
+      "samples": {
+        "plain": [
+          164.881,
+          89.789,
+          60.589
+        ],
+        "priced": [
+          160.79,
+          75.32,
+          108.795
+        ]
+      }
+    },
+    {
+      "name": "ft_products_title",
+      "group": "Final",
+      "table": "products",
+      "columns": "title",
+      "rows": 1000,
+      "before": 64.595,
+      "after": 136.146,
+      "samples": {
+        "plain": [
+          183.534,
+          41.636,
+          64.595
+        ],
+        "priced": [
+          258.374,
+          136.146,
+          64.042
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+CREATE TEMPORARY TABLE nums (n INT PRIMARY KEY, s INT, d DATETIME);
+SET SESSION cte_max_recursion_depth=100001;
+INSERT INTO nums WITH RECURSIVE x AS (SELECT 1 n UNION ALL SELECT n+1 FROM x WHERE n<100000)
+SELECT n,IF(n<=200,n,IF(n%3=0,1,2+MOD(n*37,199))),DATE_SUB('2026-09-13',INTERVAL n*311 SECOND) FROM x;
+INSERT INTO tenants(name,country_code,created_at) SELECT CONCAT('Tenant ',n),'PS',NOW() FROM nums WHERE n<=200;
+INSERT INTO stores(tenant_id,name,slug,currency,created_at) SELECT n,CONCAT('Store ',n),CONCAT('shop-',n),'ILS',NOW() FROM nums WHERE n<=200;
+INSERT INTO products(tenant_id,store_id,sku,title,category,price,stock_qty,created_at) SELECT s,s,CONCAT('sku',n),CONCAT('Ceramic mug ',n),'Home',IF(n>200,10+MOD(n,40),12),500,d FROM nums WHERE n<=1000;
+INSERT INTO customers(tenant_id,store_id,email,first_name,last_name,country_code,created_at) SELECT s,s,CONCAT('local',n,'@example.test'),'Demo','Smith','PS',d FROM nums WHERE n<=3000;
+INSERT INTO orders(tenant_id,store_id,customer_id,order_number,status,channel,currency,subtotal,total,item_count,shipping_country,shipping_city,created_at,updated_at)
+SELECT s,s,s,CONCAT('S',LPAD(s,3,'0'),'-',LPAD(n,8,'0')),ELT(1+MOD(FLOOR(n/7),3),'paid','pending','delivered'),'web','ILS',12,12,1,'PS','Nablus',d,d FROM nums WHERE n<=18000;
+INSERT INTO order_items(tenant_id,order_id,product_id,quantity,unit_price,line_total) SELECT s,n,s,1,12,12 FROM nums WHERE n<=18000;
+INSERT INTO payments(tenant_id,order_id,provider,status,amount,currency,created_at) SELECT s,n,'cod',IF(n%17=0,'refunded','captured'),12,'ILS',d FROM nums WHERE n<=18000;
+INSERT INTO events(tenant_id,store_id,session_id,event_type,product_id,device,country_code,occurred_at)
+SELECT s,s,LPAD(FLOOR(n/5),32,'0'),ELT(1+n%5,'page_view','product_view','add_to_cart','checkout_started',IF(n%2=0,'order_placed','search')),s,'mobile','PS',d FROM nums;
+CREATE DATABASE baseline;

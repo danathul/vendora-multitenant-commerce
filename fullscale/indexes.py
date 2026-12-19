@@ -25,7 +25,9 @@ QUERIES = {
     "events_for_session": f"SELECT id, event_type, product_id, occurred_at FROM events WHERE session_id = '{session}' ORDER BY occurred_at",
     "events_by_type_store": f"SELECT event_type, COUNT(*) FROM events WHERE store_id = 1 AND occurred_at >= {days % 7} GROUP BY event_type",
     "abandoned_checkouts": f"SELECT COUNT(*) FROM events e WHERE e.store_id = 1 AND e.event_type = 'checkout_started' AND e.occurred_at >= {days % 7}"
-                           " AND NOT EXISTS (SELECT 1 FROM events x WHERE x.session_id = e.session_id AND x.event_type = 'order_placed')",
+                           # Check recent partitions first. Keep older matches valid across month boundaries.
+                           " AND NOT EXISTS (SELECT 1 FROM events x WHERE x.session_id = e.session_id AND x.event_type = 'order_placed' AND x.occurred_at >= '2026-09-01')"
+                           " AND NOT EXISTS (SELECT 1 FROM events x WHERE x.session_id = e.session_id AND x.event_type = 'order_placed' AND x.occurred_at < '2026-09-01')",
     "product_view_funnel": "SELECT COUNT(DISTINCT session_id) FROM events WHERE product_id = 1 AND event_type = 'product_view'",
     "order_by_number": f"{orders} WHERE order_number = 'S001-00000001'",
     "recent_orders_store": f"{orders} WHERE store_id = 1 ORDER BY created_at DESC LIMIT 20",

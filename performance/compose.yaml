@@ -1,0 +1,19 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: local_test_only
+      MYSQL_DATABASE: shopdb
+      MYSQL_USER: app
+      MYSQL_PASSWORD: app
+    ports: ["127.0.0.1:14328:3306"]
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:17382:6379"]
+  elastic:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.0
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms384m -Xmx384m"
+    ports: ["127.0.0.1:19328:9200"]

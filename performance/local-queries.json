@@ -1,0 +1,16 @@
+{
+  "events_for_session": "SELECT id, event_type, product_id, occurred_at FROM events WHERE session_id = '00000000000000000000000000002469' ORDER BY occurred_at",
+  "events_by_type_store": "SELECT event_type, COUNT(*) FROM events WHERE store_id = 1 AND occurred_at >= DATE_SUB('2026-09-13', INTERVAL 7 DAY) GROUP BY event_type",
+  "product_view_funnel": "SELECT COUNT(DISTINCT session_id) FROM events WHERE product_id = 1 AND event_type = 'product_view'",
+  "order_by_number": "SELECT id, order_number, status, total, created_at FROM orders WHERE order_number = 'S001-00000001'",
+  "recent_orders_store": "SELECT id, order_number, status, total, created_at FROM orders WHERE store_id = 1 ORDER BY created_at DESC LIMIT 20",
+  "store_dashboard_kpis": "SELECT COUNT(*), SUM(total), AVG(total) FROM orders WHERE store_id = 1 AND created_at >= DATE_SUB('2026-09-13', INTERVAL 30 DAY)",
+  "top_products_store": "SELECT p.id, p.title, SUM(oi.quantity) AS qty FROM orders o JOIN order_items oi ON oi.order_id = o.id JOIN products p ON p.id = oi.product_id WHERE o.store_id = 1 AND o.created_at >= DATE_SUB('2026-09-13', INTERVAL 30 DAY) GROUP BY p.id, p.title ORDER BY qty DESC, p.id LIMIT 10",
+  "store_orders_by_status": "SELECT id, order_number, status, total, created_at FROM orders WHERE store_id = 1 AND status = 'pending' AND created_at >= DATE_SUB('2026-09-13', INTERVAL 60 DAY) ORDER BY created_at DESC LIMIT 50",
+  "order_search_by_city": "SELECT id, order_number, status, total, created_at FROM orders WHERE store_id = 1 AND shipping_city = 'Nablus' ORDER BY created_at DESC LIMIT 50",
+  "daily_revenue_platform": "SELECT DATE(created_at) AS d, COUNT(*), SUM(total) FROM orders WHERE created_at >= DATE_SUB('2026-09-13', INTERVAL 30 DAY) AND status IN ('paid','fulfilled','shipped','delivered') GROUP BY d ORDER BY d",
+  "customer_search_lastname": "SELECT id, email, first_name, last_name FROM customers WHERE store_id = 1 AND last_name LIKE 'Smi%' ORDER BY id LIMIT 20",
+  "refunds_report (tenant_id)": "SELECT tenant_id, COUNT(*) AS n, SUM(amount) AS refunded FROM payments WHERE status = 'refunded' AND created_at >= DATE_SUB('2026-09-13', INTERVAL 90 DAY) GROUP BY tenant_id ORDER BY refunded DESC, tenant_id LIMIT 20",
+  "customer_order_history": "SELECT id, order_number, status, total, created_at FROM orders WHERE customer_id = 1 ORDER BY created_at DESC LIMIT 20",
+  "app: merchant orders page": "SELECT * FROM orders WHERE store_id = 1 AND tenant_id = (SELECT tenant_id FROM stores WHERE id = 1) ORDER BY created_at DESC, id DESC LIMIT 50"
+}
