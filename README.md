@@ -195,7 +195,7 @@ ops/lab.sh destroy                         # deletes the separate server
 - Search indexing is best-effort after product updates. A durable outbox and retry worker are not implemented.
 - Backups stay on the same machine unless `OFFSITE_DIR` points to another disk.
 - Products have no photos in the kit's data: until a merchant adds one, a card shows its category's colour and icon.
-- Search through Elasticsearch, and Kibana, were not part of the automatic tests (they ran without Docker).
+- Local search and Discover were verified separately. See [the demo](docs/LOCAL-DEMO.md) for commands and scope.
 
 ## Project layout
 

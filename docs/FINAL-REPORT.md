@@ -35,6 +35,8 @@ This report gives each topic in half a page. The linked pages hold the method, t
 React, Node.js/Express, Prisma, MySQL 8; Redis holds sessions and bags; Elasticsearch serves search and request logs, and
 MySQL's FULLTEXT index takes over search when it is down.
 
+The shared server log reports API response times of 370 ms for products, 406 ms for search, 1,112 ms for the merchant dashboard and 1,555 ms for yearly sales. Dedicated store-page and checkout timings at full scale remain unverified. See results/shared-server.txt.
+
 ## 3. Schema (T03)
 
 One shared schema with `tenant_id` on every row of a merchant, checked in one place in the API. The kit's 8 tables keep their
@@ -105,12 +107,20 @@ orders was missing. A read on the replica right after a COMMIT was always too ea
 `/api/health` for machines, the Operations page for people: 9 checks with a warning and a critical limit, an hour of
 charts, the most expensive statements, table sizes. Each check has a first step in [T09-operations.md](T09-operations.md).
 
+The local monitor read all nine metrics. A read-only transaction crossed the 30 s warning threshold at a sampled age of 37 s. The next sample after rollback returned to OK. The dashboard recorded a critical disk-read ratio of 37.5% and its recovery. Alerts are in-app and reset on server restart. See results/T09-local.json.
+
+### Search and observability
+
+Searching for sku42 returned Ceramic mug 42. The Elasticsearch primary query counter rose from 9 to 10. Kibana 8.17.0 Discover showed GET /api/products with HTTP 200 using vendora-events* and @timestamp. The local index held 1,006 products. See results/ES-local.json, results/Kibana-local.json and LOCAL-DEMO.md.
+
+The local DDL snapshot in sql/schema-snapshot.sql was loaded into a blank MySQL 8.4 schema. It created 17 tables, 35 event partitions, one procedure and one scheduled event. This is a reconstruction from the project files, not an Azure dump.
+
 ## 10. Limits we know
 
-- Measured on a laptop in WSL2, not on a production server. Compare before and after, not the absolute times.
+- Index and workload experiments used WSL2. The Azure replay and local Docker checks are separate measurements.
 - The full set was backed up on the shared server (2.2 GB in 239 s), but never restored: recovery times are from the lab data
   (1.2 million orders). The weekly drill is off there for lack of space, and the copies are on the server's own disk.
 - Cash on delivery only. Pictures are web addresses, not uploads.
-- Elasticsearch and Kibana are configured in `compose.yaml`, but the automatic tests ran without them.
+- Search, Discover and the alert replay used the local synthetic dataset. They do not establish full-scale checkout latency.
 - The kit's tables allow a row to point at another tenant's parent (single-column foreign keys). The API never writes one.
 - Sharding and replication are experiments: the application itself uses one server.
