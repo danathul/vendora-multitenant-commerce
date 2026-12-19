@@ -3,7 +3,7 @@ $ErrorActionPreference="Stop"
 Set-Location "$PSScriptRoot/.."
 if ($env:DOCKER_HOST -or (docker context show) -ne "desktop-linux") { throw "Use local Docker Desktop" }
 $env:DATABASE_URL="mysql://app:app@127.0.0.1:14328/shopdb"
-$env:MONITOR_DATABASE_URL=$env:DATABASE_URL
+
 $env:REDIS_URL="redis://127.0.0.1:17382"
 $env:ELASTIC_URL="http://127.0.0.1:19328"
 $env:SESSION_SECRET=[guid]::NewGuid().ToString("N")
@@ -32,4 +32,5 @@ if ($Initialize) {
   Invoke-LabCommand node seed.js
 }
 Invoke-LabCommand npm.cmd run build
+. "$PSScriptRoot/monitor-local.ps1"
 node server.js

@@ -495,6 +495,8 @@ export function Operations({ api, run }) {
     return () => clearInterval(timer);
   }, []);
   if (!ops) return null;
+  const active = ops.checks.filter(c => c.state !== "OK");
+  const down = Object.entries(health || {}).filter(([,s]) => s !== "up");
   return (
     <>
       <section className="card">
@@ -517,6 +519,19 @@ export function Operations({ api, run }) {
         </p>
       </section>
 
+      <section className="card">
+        <h2>Alerts</h2>
+        <div role="status" aria-live="polite">
+          {!active.length && health && !down.length && <p>All nine checks are within limits. All services are up.</p>}
+          {down.map(([name]) => <p key={name}><Badge status="CRITICAL" /> {name} is unavailable</p>)}
+          {active.map(c => <p key={c.key}><Badge status={c.state} /> {c.label} · {c.state === "UNKNOWN" ? "Waiting for data or monitoring permissions" : short(c.value,c.unit)}</p>)}
+        </div>
+        <details open>
+          <summary>Recent changes · current server session</summary>
+          {!ops.alerts?.length && <p className="note">No threshold changes recorded yet.</p>}
+          {ops.alerts?.slice(0,10).map(a => <p key={a.at+a.key}>{new Date(a.at).toLocaleTimeString()} · {a.label} · {a.previous} → <Badge status={a.state} /> {short(a.value,a.unit)}</p>)}
+        </details>
+      </section>
       <section className="card">
         <h2>Checks</h2>
         <div className="table-wrap">

@@ -1,0 +1,131 @@
+{
+  "checks": [
+    {
+      "key": "apiP95",
+      "label": "API answer time, p95",
+      "value": 0,
+      "unit": "ms",
+      "warn": 300,
+      "bad": 1000,
+      "state": "OK"
+    },
+    {
+      "key": "apiErrors",
+      "label": "API errors (5xx) per minute",
+      "value": 0,
+      "unit": "",
+      "warn": 1,
+      "bad": 5,
+      "state": "OK"
+    },
+    {
+      "key": "running",
+      "label": "Statements running at once",
+      "value": 3,
+      "unit": "",
+      "warn": 16,
+      "bad": 32,
+      "state": "OK"
+    },
+    {
+      "key": "connectionsPct",
+      "label": "Connections in use",
+      "value": 3.3112582781456954,
+      "unit": "%",
+      "warn": 70,
+      "bad": 90,
+      "state": "OK"
+    },
+    {
+      "key": "diskReadPct",
+      "label": "Page requests that read the disk",
+      "value": 0,
+      "unit": "%",
+      "warn": 1,
+      "bad": 5,
+      "state": "OK"
+    },
+    {
+      "key": "lockWaits",
+      "label": "Row lock waits per second",
+      "value": 0,
+      "unit": "",
+      "warn": 5,
+      "bad": 50,
+      "state": "OK"
+    },
+    {
+      "key": "deadlocks",
+      "label": "Deadlocks per minute",
+      "value": 0,
+      "unit": "",
+      "warn": 1,
+      "bad": 10,
+      "state": "OK"
+    },
+    {
+      "key": "slow",
+      "label": "Slow queries per minute",
+      "value": 0,
+      "unit": "",
+      "warn": 5,
+      "bad": 30,
+      "state": "OK"
+    },
+    {
+      "key": "oldestTrx",
+      "label": "Oldest open transaction",
+      "value": 0,
+      "unit": "s",
+      "warn": 30,
+      "bad": 120,
+      "state": "OK"
+    }
+  ],
+  "alerts": [
+    {
+      "key": "oldestTrx",
+      "label": "Oldest open transaction",
+      "value": 0,
+      "unit": "s",
+      "warn": 30,
+      "bad": 120,
+      "state": "OK",
+      "at": 1797680393913,
+      "previous": "WARNING"
+    },
+    {
+      "key": "oldestTrx",
+      "label": "Oldest open transaction",
+      "value": 37,
+      "unit": "s",
+      "warn": 30,
+      "bad": 120,
+      "state": "WARNING",
+      "at": 1797680373902,
+      "previous": "OK"
+    },
+    {
+      "key": "diskReadPct",
+      "label": "Page requests that read the disk",
+      "value": 0,
+      "unit": "%",
+      "warn": 1,
+      "bad": 5,
+      "state": "OK",
+      "at": 1797680353980,
+      "previous": "CRITICAL"
+    },
+    {
+      "key": "diskReadPct",
+      "label": "Page requests that read the disk",
+      "value": 37.5,
+      "unit": "%",
+      "warn": 1,
+      "bad": 5,
+      "state": "CRITICAL",
+      "at": 1797680343806,
+      "previous": "OK"
+    }
+  ]
+}
