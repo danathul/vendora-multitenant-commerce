@@ -33,6 +33,12 @@ Both databases share one binlog archive. A binlog is deleted only when **no** fu
 needs it. Before writing, `full.sh` and `drill.sh` check the disk and refuse if less than 3 GB would stay
 free (`MIN_FREE_GB`), because a full disk stops MySQL itself.
 
+**On the team's Azure server** (19 December 2026): the backup of `shopdb_full` took **239 s** and is 2.2 GB; its snapshot is at
+`binlog.000040:743`. Free disk space was 12 GB before and 11 GB after, including the clean-up of old archive files. Cron runs
+both databases, with `MIN_FREE_GB=6`. Two limits there: the copies are on the server's own disk, so they do not
+protect against losing that disk, and the weekly drill is off because a restored copy would not leave enough space.
+The drills in section 5 ran on our own test server.
+
 With one copy of `shopdb_full`, a mistake there can be undone only back to last night. With more space, set
 `KEEP_COPIES=2`. A drill of `shopdb_full` needs room for a whole second copy of the database, so the
 weekly drill restores `shopdb`.

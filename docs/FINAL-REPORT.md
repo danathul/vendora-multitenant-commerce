@@ -92,7 +92,8 @@ charts, the most expensive statements, table sizes. Each check has a first step 
 ## 10. Limits we know
 
 - Measured on a laptop in WSL2, not on a production server. Compare before and after, not the absolute times.
-- Backup and recovery times were measured on the lab data (1.2 million orders), not on the full set.
+- The full set was backed up on the shared server (2.2 GB in 239 s), but never restored: recovery times are from the lab data
+  (1.2 million orders). The weekly drill is off there for lack of space, and the copies are on the server's own disk.
 - Cash on delivery only. Pictures are web addresses, not uploads.
 - Elasticsearch and Kibana are configured in `compose.yaml`, but the automatic tests ran without them.
 - The kit's tables allow a row to point at another tenant's parent (single-column foreign keys). The API never writes one.

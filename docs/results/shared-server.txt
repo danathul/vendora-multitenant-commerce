@@ -18,3 +18,6 @@ Most of this is the network: a page needs several queries, one after the other.
 
 Order flow on shopdb, 17 checks, all passed: a purchase from 2 stores becomes 2 orders, a double click makes one
 purchase, stock goes down, a cancel puts it back once, another merchant cannot touch the order, ship, deliver, cash captured.
+
+Backup of shopdb_full with ops/backup/full.sh, run on the server on 19 December 2026 (reported by the team member who runs it):
+2.2 GB in 239 s, binlog position binlog.000040:743, free disk space 12 GB before and 11 GB after cleaning the old archive.
