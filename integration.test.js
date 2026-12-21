@@ -44,10 +44,9 @@ test(
     };
     let purchase = await customer("/checkout", "POST", payload);
     assert.equal(purchase.status, 200);
-    assert.equal(
-      (await customer("/checkout", "POST", payload)).data.id,
-      purchase.data.id,
-    );
+    const replay = await customer("/checkout", "POST", payload);
+    assert.equal(replay.status, 200);
+    assert.deepEqual(replay.data, purchase.data);
     let orders = (await customer("/orders")).data.filter(
       (o) => o.purchaseId === purchase.data.id,
     );

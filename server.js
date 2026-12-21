@@ -520,20 +520,19 @@ app.post(
       (city !== undefined && (typeof city !== "string" || city.length > 80))
     )
       fail("Address, country and checkout key required");
-    let existing = await findCheckout(appUserId, requestKey);
-    if (existing) return res.json(checkoutResult(existing));
+    // The unique request insert below arbitrates concurrent clicks. Only
+    // replays (empty cart or duplicate key) need to load an existing order.
     let items = await cart(req);
     if (!items.length) {
-      // a second click can arrive just after the first one committed and emptied the cart
-      existing = await findCheckout(appUserId, requestKey);
+      const existing = await findCheckout(appUserId, requestKey);
       if (existing) return res.json(checkoutResult(existing));
       fail("Your cart is empty");
     }
     items = [...items].sort((a, b) => a.productId - b.productId);
 
-    let checkoutId;
+    let result;
     try {
-      checkoutId = await runTx(db, "checkout", async (tx) => {
+      result = await runTx(db, "checkout", async (tx) => {
         let request = await tx.appCheckoutRequest.create({
           data: { appUserId, requestKey, shippingAddress: address.trim() },
         });
@@ -591,14 +590,18 @@ app.post(
           if (!changed.count)
             fail("Insufficient stock for " + byId.get(item.productId).title);
         }
+        const orders = [];
         for (let storeId of storeIds) {
           let { store, lines, customer } = groups.get(storeId);
 
-          await tx.$executeRaw`INSERT IGNORE INTO app_store_order_seq (store_id, next_seq) VALUES (${storeId}, 1)`;
-          let [{ next_seq }] = await tx.$queryRaw`
+          // The upsert holds the counter lock until commit. A new store
+          // issues number 1 and leaves 2 as the next available number.
+          await tx.$executeRaw`
+            INSERT INTO app_store_order_seq (store_id, next_seq) VALUES (${storeId}, 2)
+            ON DUPLICATE KEY UPDATE next_seq = next_seq + 1`;
+          const [{ next_seq }] = await tx.$queryRaw`
             SELECT next_seq FROM app_store_order_seq WHERE store_id = ${storeId} FOR UPDATE`;
-          let seq = Number(next_seq);
-          await tx.$executeRaw`UPDATE app_store_order_seq SET next_seq = ${seq + 1} WHERE store_id = ${storeId}`;
+          const seq = Number(next_seq) - 1;
           let rows = lines.map(({ p, quantity }) => ({
             tenantId: store.tenantId,
             productId: p.id,
@@ -636,16 +639,34 @@ app.post(
               updatedAt: now,
               items: { create: rows },
             },
+            include: { items: { orderBy: { id: "asc" } } },
           });
-          await tx.appCheckoutOrder.create({
-            data: {
-              orderId: order.id,
-              checkoutId: request.id,
-              tenantId: store.tenantId,
+          const link = {
+            orderId: order.id,
+            checkoutId: request.id,
+            tenantId: store.tenantId,
+          };
+          // Reuse the transaction snapshot and generated IDs. The response is
+          // sent only after commit. Replays still read the persisted order.
+          orders.push({
+            ...link,
+            order: {
+              ...order,
+              store,
+              items: order.items.map((item) => ({
+                ...item,
+                product: byId.get(Number(item.productId)),
+              })),
             },
           });
         }
-        return request.id;
+        // All link IDs are already known. Batch them without a read-back.
+        await tx.appCheckoutOrder.createMany({
+          data: orders.map(({ orderId, checkoutId, tenantId }) => ({
+            orderId, checkoutId, tenantId,
+          })),
+        });
+        return { id: request.id, orders };
       });
     } catch (e) {
       if (e.code === "P2002") {
@@ -655,10 +676,6 @@ app.post(
       throw e;
     }
     await redis.del(cartKey(req));
-    let result = await db.appCheckoutRequest.findUnique({
-      where: { id: checkoutId },
-      include: { orders: { include: { order: { include: orderInclude } } } },
-    });
     for (let o of result.orders)
       logEvent(req, {
         tenantId: o.order.tenantId,
