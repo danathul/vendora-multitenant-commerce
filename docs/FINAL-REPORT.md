@@ -35,7 +35,19 @@ This report gives each topic in half a page. The linked pages hold the method, t
 React, Node.js/Express, Prisma, MySQL 8; Redis holds sessions and bags; Elasticsearch serves search and request logs, and
 MySQL's FULLTEXT index takes over search when it is down.
 
-The shared server log reports API response times of 370 ms for products, 406 ms for search, 1,112 ms for the merchant dashboard and 1,555 ms for yearly sales. Dedicated store-page and checkout timings at full scale remain unverified. See results/shared-server.txt.
+### Full-scale API measurements | 21 December 2026
+
+Local Express and Redis connected to shopdb_full over SSH. Median of three sequential HTTP requests per read, including network time and excluding browser rendering. Search used MySQL FULLTEXT.
+
+Products 525 ms, store 1 and store 150 (24 products each) 337 and 295 ms, search 422 ms, customer orders 610 ms. Merchant dashboard 975 ms, 30-day sales 997 ms, yearly sales 1,371 ms, admin stores 382 ms and Operations 489 ms.
+
+Checkout on shopdb_full (store 1, product 2543) took 4,881 ms originally and 3,438 ms after removing repeated reads. With fewer SQL calls and Express and Redis on the MySQL VM, the laptop measured 195.3 ms over SSH, under 1 s. Orders 6000003, 6000004 and 6000005 were cancelled. Stock returned to 95 each time. See results/shared-api-{full,optimized,colocated}.json.
+
+### Checkout optimization | Local MySQL copy
+
+Reusing saved rows removed eight reads after commit and added one item read inside the transaction. The single-store trace fell from 28 to 21 statements, then 18 with batched links and fewer lookups (checkout-local-v2.json). Replay and cancellation checks passed.
+
+With 35 ms added per database response chunk, median checkout fell from 1,393 to 992 ms (28.8%, five per version). Direct runs varied from 94 to 774 ms in the first comparison and 69 to 62 ms in a balanced repeat (ten per version each). See results/checkout-local.json.
 
 ## 3. Schema (T03)
 
@@ -121,6 +133,6 @@ The local DDL snapshot in sql/schema-snapshot.sql was loaded into a blank MySQL 
 - The full set was backed up on the shared server (2.2 GB in 239 s), but never restored: recovery times are from the lab data
   (1.2 million orders). The weekly drill is off there for lack of space, and the copies are on the server's own disk.
 - Cash on delivery only. Pictures are web addresses, not uploads.
-- Search, Discover and the alert replay used the local synthetic dataset. They do not establish full-scale checkout latency.
+- Elasticsearch, Discover and alerts used local data. One checkout per version. Code and placement changed together. The Azure API was temporary.
 - The kit's tables allow a row to point at another tenant's parent (single-column foreign keys). The API never writes one.
 - Sharding and replication are experiments: the application itself uses one server.
