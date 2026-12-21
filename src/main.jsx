@@ -19,6 +19,32 @@ import {
   Users,
 } from "./panels.jsx";
 
+// Opt-in browser demo. Measure completed responses and the next render
+// opportunity without recording addresses, request bodies or credentials.
+const timing = new URLSearchParams(location.search).get("timing") === "1";
+let actionStart = 0;
+if (timing) {
+  const start = () => { actionStart = performance.now(); };
+  document.addEventListener("click", start, true);
+  document.addEventListener("submit", start, true);
+}
+function recordTiming(path, start, action, status) {
+  const elapsed = Math.round(performance.now() - start);
+  const url = new URL(path, location.origin);
+  const store = url.searchParams.get("store");
+  const label = url.pathname + (store ? " · store " + store : "") +
+    (url.searchParams.get("q") ? " · search" : "");
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const output = document.getElementById("demo-times");
+    if (!output) return;
+    const line = document.createElement("div");
+    line.textContent = label + " · " + status + " · " + elapsed + " ms" +
+      (action ? " · +" + Math.round(performance.now() - action) + " ms" : "");
+    output.prepend(line);
+    if (output.children.length > 8) output.lastChild.remove();
+  }));
+}
+
 const DEMO_ACCOUNTS = [
   ["Customer", "customer@vendora.test"],
   ["Merchant", "merchant@vendora.test"],
@@ -75,6 +101,7 @@ function App() {
   }, []);
 
   const api = async (path, method = "GET", body) => {
+    const started = performance.now(), action = actionStart;
     let r = await fetch("/api" + path, {
       method,
       headers: { "Content-Type": "application/json" },
@@ -82,6 +109,7 @@ function App() {
     });
     let text = await r.text(),
       data = null;
+    if (timing) recordTiming(path, started, action, r.status);
     try {
       data = text ? JSON.parse(text) : null;
     } catch {
@@ -308,6 +336,10 @@ function App() {
 
   return (
     <>
+      {timing && <aside style={{padding:"8px 4%",background:"#eee9ff",fontSize:13}}>
+        <b>Browser timings · HTTP status · request · +time from action to next frames</b>
+        <div id="demo-times" style={{maxHeight:105,overflow:"auto"}} />
+      </aside>}
       <header className="topbar">
         <div className="wrap topbar-inner">
           <button className="brand" onClick={() => navigate("Shop")}>

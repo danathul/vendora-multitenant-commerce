@@ -1,0 +1,74 @@
+{
+  "utc": "2026-12-21T14:42:34.396192+00:00",
+  "database": "shopdb_full",
+  "source": "Vendora Express over SSH, local Redis, optimized checkout working tree",
+  "requests": {
+    "GET /api/admin/ops": {
+      "ms": [
+        486.7
+      ],
+      "median_ms": 486.7
+    },
+    "GET /api/products?store=1&limit=24": {
+      "ms": [
+        621.1
+      ],
+      "median_ms": 621.1,
+      "rows": 24
+    },
+    "GET /api/cart": {
+      "ms": [
+        87.5
+      ],
+      "median_ms": 87.5,
+      "rows": 0
+    },
+    "PUT /api/cart": {
+      "ms": [
+        381.3
+      ],
+      "median_ms": 381.3,
+      "rows": 1
+    },
+    "POST /api/checkout": {
+      "ms": [
+        3438.1
+      ],
+      "median_ms": 3438.1
+    },
+    "POST /api/orders/6000004/cancel": {
+      "ms": [
+        1090.2
+      ],
+      "median_ms": 1090.2
+    }
+  },
+  "server_sha256": "2f9e60e434ca850d714628a634ed68f9237b050966b5bd7b654507c361b1c87c",
+  "checkout_utc": "2026-12-21T14:42:41.537715+00:00",
+  "test": {
+    "order_id": 6000004,
+    "store": 1,
+    "product": 2543,
+    "quantity": 1,
+    "stock_before_checkout_after_cancel": [
+      95,
+      94,
+      95
+    ],
+    "status": [
+      "pending",
+      "cancelled"
+    ],
+    "orders_for_request": 1,
+    "payment_rows": 0
+  },
+  "base_revision": "fe0a56d3adbc1a810774939d81125d400f2d23b5",
+  "method": "One POST per version. Local API through full HTTP response, SSH to shopdb_full. Store 1, product 2543, one unit. Different times, uncontrolled network and server load. SQL and order history confirmed cancellation.",
+  "comparison": {
+    "baseline": "shared-api-full.json",
+    "before_ms": 4881.2,
+    "after_ms": 3438.1,
+    "saved_ms": 1443.1,
+    "lower_percent": 29.6
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "utc": "2026-12-21T14:24:38.207551+00:00",
+  "database": "shopdb_full",
+  "source": "Vendora Express over SSH, local Redis, MySQL FULLTEXT fallback",
+  "revision": "fe0a56d3adbc1a810774939d81125d400f2d23b5",
+  "requests": {
+    "GET /api/admin/ops": {
+      "ms": [
+        838.5,
+        420.6,
+        489.2
+      ],
+      "median_ms": 489.2
+    },
+    "GET /api/products?limit=24": {
+      "ms": [
+        754.3,
+        327.0,
+        524.7
+      ],
+      "median_ms": 524.7,
+      "rows": 24
+    },
+    "GET /api/products?store=1&limit=24": {
+      "ms": [
+        428.2,
+        336.7,
+        334.7
+      ],
+      "median_ms": 336.7,
+      "rows": 24
+    },
+    "GET /api/products?store=150&limit=24": {
+      "ms": [
+        347.5,
+        294.5,
+        290.7
+      ],
+      "median_ms": 294.5,
+      "rows": 24
+    },
+    "GET /api/orders": {
+      "ms": [
+        1100.6,
+        587.2,
+        610.2
+      ],
+      "median_ms": 610.2,
+      "rows": 2
+    },
+    "GET /api/admin/stores": {
+      "ms": [
+        715.9,
+        377.8,
+        381.9
+      ],
+      "median_ms": 381.9,
+      "rows": 100
+    },
+    "GET /api/merchant": {
+      "ms": [
+        1697.3,
+        964.0,
+        975.2
+      ],
+      "median_ms": 975.2
+    },
+    "GET /api/merchant/sales?from=2026-08-14&to=2026-09-12": {
+      "ms": [
+        1697.2,
+        982.0,
+        996.6
+      ],
+      "median_ms": 996.6
+    },
+    "GET /api/merchant/sales?from=2025-09-13&to=2026-09-12": {
+      "ms": [
+        1574.8,
+        1338.8,
+        1370.9
+      ],
+      "median_ms": 1370.9
+    },
+    "GET /api/products?q=Earbuds&limit=24": {
+      "ms": [
+        797.5,
+        389.7,
+        422.0
+      ],
+      "median_ms": 422.0,
+      "rows": 24
+    },
+    "GET /api/cart": {
+      "ms": [
+        87.7
+      ],
+      "median_ms": 87.7,
+      "rows": 0
+    },
+    "PUT /api/cart": {
+      "ms": [
+        373.0
+      ],
+      "median_ms": 373.0,
+      "rows": 1
+    },
+    "POST /api/checkout": {
+      "ms": [
+        4881.2
+      ],
+      "median_ms": 4881.2
+    },
+    "POST /api/orders/6000003/cancel": {
+      "ms": [
+        737.0
+      ],
+      "median_ms": 737.0
+    }
+  },
+  "test": {
+    "order_id": 6000003,
+    "store": 1,
+    "product": 2543,
+    "quantity": 1,
+    "stock_before_checkout_after_cancel": [
+      95,
+      94,
+      95
+    ],
+    "status": [
+      "pending",
+      "cancelled"
+    ],
+    "orders_for_request": 1,
+    "payment_rows": 0
+  },
+  "method": "Sequential HTTP requests to local Node API through receipt of full response, including remote MySQL round trips. HTTP 200 samples only. Three calls per read except cart. One call per write. No browser rendering or concurrent load.",
+  "excluded": "Client initially sent GET instead of POST to cancel (404). SQL confirmed pending before successful POST.",
+  "verified": "MySQL via request key and API order history confirmed cancellation. COD is captured only on delivery."
+}

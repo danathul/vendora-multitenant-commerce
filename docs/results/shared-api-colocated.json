@@ -1,0 +1,67 @@
+{
+  "utc": "2026-12-21T14:53:38.274614+00:00",
+  "database": "shopdb_full",
+  "source": "HTTP via SSH to Azure Express v2, dedicated Redis and shopdb_full on same VM",
+  "requests": {
+    "GET /api/admin/ops": {
+      "ms": [
+        155.5
+      ],
+      "median_ms": 155.5
+    },
+    "GET /api/products?store=1&limit=24": {
+      "ms": [
+        185.8
+      ],
+      "median_ms": 185.8,
+      "rows": 24
+    },
+    "GET /api/cart": {
+      "ms": [
+        148.1
+      ],
+      "median_ms": 148.1,
+      "rows": 0
+    },
+    "PUT /api/cart": {
+      "ms": [
+        151.4
+      ],
+      "median_ms": 151.4,
+      "rows": 1
+    },
+    "POST /api/checkout": {
+      "ms": [
+        195.3
+      ],
+      "median_ms": 195.3
+    },
+    "POST /api/orders/6000005/cancel": {
+      "ms": [
+        159.7
+      ],
+      "median_ms": 159.7
+    }
+  },
+  "server_sha256": "7164f1f88135c2771997a585480f2d67ef8ccb916190abf2e8dd1e9ae1bdebad",
+  "checkout_utc": "2026-12-21T14:53:43.351132+00:00",
+  "test": {
+    "order_id": 6000005,
+    "store": 1,
+    "product": 2543,
+    "quantity": 1,
+    "stock_before_checkout_after_cancel": [
+      95,
+      94,
+      95
+    ],
+    "status": [
+      "pending",
+      "cancelled"
+    ],
+    "orders_for_request": 1,
+    "payment_rows": 0
+  },
+  "base_revision": "fe0a56d3adbc1a810774939d81125d400f2d23b5",
+  "method": "One POST from laptop over SSH to a private Azure API on the MySQL VM. Elapsed HTTP time through full response, no rendering. Both placement and code changed. Cancellation verified via SQL and API. No throughput or percentile claim."
+}
