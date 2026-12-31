@@ -1,0 +1,29 @@
+Azure server db102-vm, 31 December 2026, about 16:20. Typed from the terminal screenshots in
+T07-azure-backup-2026-12-31.png (comment lines of the crontab left out).
+
+$ crontab -l
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+0 2 * * * (KEEP_DAYS=3 MIN_FREE_GB=6 bash /home/azureuser/vendora-update/ops/backup/full.sh; BACKUP_DB=shopdb_full KEEP_DAYS=0 KEEP_COPIES=1 MIN_FREE_GB=6 bash /home/azureuser/vendora-update/ops/backup/full.sh) >> "$HOME/vendora-backups/backup.log" 2>&1
+*/5 * * * * if [ "$(df -k --output=avail "$HOME" | tail -1)" -ge 6291456 ]; then bash /home/azureuser/vendora-update/ops/backup/binlog.sh; else echo "SKIPPED: low disk space"; fi >> "$HOME/vendora-backups/backup.log" 2>&1
+
+$ grep -E "full backup|ERROR|SKIPPED" ~/vendora-backups/backup.log | tail -10
+2026-12-27 02:00:50 full backup shopdb-20261227-020001.sql.gz: 377M, 49 s, binlog binlog.002266 157
+2026-12-27 02:04:50 full backup shopdb_full-20261227-020053.sql.gz: 2.2G, 237 s, binlog binlog.002266 157
+2026-12-28 02:00:47 full backup shopdb-20261228-020001.sql.gz: 377M, 46 s, binlog binlog.002555 157
+2026-12-28 02:04:46 full backup shopdb_full-20261228-020050.sql.gz: 2.2G, 236 s, binlog binlog.002555 157
+2026-12-29 02:00:47 full backup shopdb-20261229-020001.sql.gz: 377M, 46 s, binlog binlog.002844 157
+2026-12-29 02:04:44 full backup shopdb_full-20261229-020050.sql.gz: 2.2G, 234 s, binlog binlog.002844 157
+2026-12-30 02:00:47 full backup shopdb-20261230-020001.sql.gz: 377M, 46 s, binlog binlog.003133 157
+2026-12-30 02:04:45 full backup shopdb_full-20261230-020050.sql.gz: 2.2G, 235 s, binlog binlog.003133 157
+2026-12-31 02:01:02 full backup shopdb-20261231-020001.sql.gz: 377M, 61 s, binlog binlog.003422 157
+2026-12-31 02:05:04 full backup shopdb_full-20261231-020106.sql.gz: 2.2G, 238 s, binlog binlog.003422 157
+
+$ ls -lh ~/vendora-backups/full/        (each .sql.gz also has a .binlog and a .sha256 file)
+377M  Dec 28 02:00  shopdb-20261228-020001.sql.gz
+377M  Dec 29 02:00  shopdb-20261229-020001.sql.gz
+377M  Dec 30 02:00  shopdb-20261230-020001.sql.gz
+377M  Dec 31 02:00  shopdb-20261231-020001.sql.gz
+2.2G  Dec 31 02:04  shopdb_full-20261231-020106.sql.gz
+
+$ df -h ~
+/dev/root  61G size, 54G used, 7.4G available, 89% used, mounted on /
