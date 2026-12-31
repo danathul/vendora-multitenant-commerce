@@ -1,0 +1,11 @@
+Results shown in Sondos's video of 31 December 2026, local lab (not Azure).
+Noted by the team from the video; the raw terminal output is not saved here.
+
+Last 100 units, orders sold            read-then-write 320, ours 100
+8 workers, deadlocks                   1,288 before, 0 after
+8 workers, commits/s                   36 before, 56 after
+Point-in-time recovery                 306 products recovered, 250 s to repair
+Replication lag, median                4.6 ms
+Semi-synchronous failover              2.4 s, 0 missing of 3,906 acknowledged orders
+
+Not repeated in this run: kill -9 crash test, restore drill, moving a tenant to another shard.
