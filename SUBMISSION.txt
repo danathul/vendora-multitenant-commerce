@@ -1,0 +1,12 @@
+Vendora: Multi-Tenant eCommerce Platform
+Advanced Database Systems (10636415), Fall 2026
+Group 3: Maiar Obeid, Sondos Alqutob, Dana Thultheen
+
+Video:              [ADD THE VIDEO LINK HERE]
+Git repository:     https://github.com/danathul/vendora-multitenant-commerce
+
+Report (PDF):       docs/DB102-Final-3-Vendora.pdf
+Contribution table: page 10 of the report
+Schema (DDL):       sql/schema-snapshot.sql
+ERD:                docs/ERD.md
+How to run:         README.md
