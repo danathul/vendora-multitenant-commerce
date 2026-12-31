@@ -2,7 +2,7 @@ Vendora: Multi-Tenant eCommerce Platform
 Advanced Database Systems (10636415), Fall 2026
 Group 3: Maiar Obeid, Sondos Alqutob, Dana Thultheen
 
-Video:              [ADD THE VIDEO LINK HERE]
+Video:              https://drive.google.com/file/d/11127sekROLQBQD9jx7tsB_UvdyX7Rck7/view?usp=sharing
 Git repository:     https://github.com/danathul/vendora-multitenant-commerce
 
 Report (PDF):       docs/DB102-Final-3-Vendora.pdf
